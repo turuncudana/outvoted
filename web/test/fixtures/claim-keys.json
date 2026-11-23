@@ -1,0 +1,218 @@
+[
+ {
+  "text": "The Earth is flat.",
+  "typed": "The Earth is flat.",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat",
+  "typed": "The Earth is flat",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat;",
+  "typed": "The Earth is flat;",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat:",
+  "typed": "The Earth is flat:",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat,",
+  "typed": "The Earth is flat,",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat\u2026",
+  "typed": "The Earth is flat...",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "the  EARTH is flat ?! ",
+  "typed": "the EARTH is flat ?!",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat https://a.example/x",
+  "typed": "The Earth is flat",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth https://a.example/x?y=1 is flat",
+  "typed": "The Earth is flat",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat www.example.org/page.",
+  "typed": "The Earth is flat",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Ea\u200brth is flat",
+  "typed": "The Earth is flat",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "\u202eThe Earth is flat\ufeff",
+  "typed": "The Earth is flat",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The \uff25arth is flat",
+  "typed": "The Earth is flat",
+  "norm": "the earth is flat",
+  "key": "c:783ba4fc4a18e58d94e6470833b5f71c2cc1f97bd487d0f8c3cdef21f3fec019"
+ },
+ {
+  "text": "The Earth is flat (not round)",
+  "typed": "The Earth is flat (not round)",
+  "norm": "the earth is flat (not round)",
+  "key": "c:fa11a08f6c738c84bc95820b63d2b4f65d012e22c0e29af778460d80b3a18e00"
+ },
+ {
+  "text": "The Earth is not flat",
+  "typed": "The Earth is not flat",
+  "norm": "the earth is not flat",
+  "key": "c:c5c1b9d78367b7336ab6037b530398b844b0fb0635dd9b00655c3b556accec3b"
+ },
+ {
+  "text": "The Earth is -5 degrees",
+  "typed": "The Earth is -5 degrees",
+  "norm": "the earth is -5 degrees",
+  "key": "c:8cd6e53862c83aa16fbab525e595f299a83cfb2660cc2241f17fdd9f724d085f"
+ },
+ {
+  "text": "The Earth is 5 degrees",
+  "typed": "The Earth is 5 degrees",
+  "norm": "the earth is 5 degrees",
+  "key": "c:3a70c8b893d6e4aa1181e446e0d45d69706144f3b55c63458630bd2bec8f1bd3"
+ },
+ {
+  "text": "Why? Because.",
+  "typed": "Why? Because.",
+  "norm": "why? because",
+  "key": "c:c8afe94c3a6cd07fb05294f74ca17e5c914a6533380582246599ee665677cb42"
+ },
+ {
+  "text": "Humans only use 10% of their brains",
+  "typed": "Humans only use 10% of their brains",
+  "norm": "humans only use 10% of their brains",
+  "key": "c:4790c4a2b4c813ac22037348c7d95e5ab5c98436e5bbcba3093bd66aafbd0e1f"
+ },
+ {
+  "text": "  humans ONLY use 10%   of their brains. ",
+  "typed": "humans ONLY use 10% of their brains.",
+  "norm": "humans only use 10% of their brains",
+  "key": "c:4790c4a2b4c813ac22037348c7d95e5ab5c98436e5bbcba3093bd66aafbd0e1f"
+ },
+ {
+  "text": "Humans only use 10% of their brains?!",
+  "typed": "Humans only use 10% of their brains?!",
+  "norm": "humans only use 10% of their brains",
+  "key": "c:4790c4a2b4c813ac22037348c7d95e5ab5c98436e5bbcba3093bd66aafbd0e1f"
+ },
+ {
+  "text": "The STRASSE is long",
+  "typed": "The STRASSE is long",
+  "norm": "the strasse is long",
+  "key": "c:f00f7942e28458c5e43a956abdb5a8e34e147c3f87597a3f0260c201e434e6d2"
+ },
+ {
+  "text": "The stra\u00dfe is long",
+  "typed": "The stra\u00dfe is long",
+  "norm": "the strasse is long",
+  "key": "c:f00f7942e28458c5e43a956abdb5a8e34e147c3f87597a3f0260c201e434e6d2"
+ },
+ {
+  "text": "The STRA\u1e9eE is long",
+  "typed": "The STRA\u1e9eE is long",
+  "norm": "the strasse is long",
+  "key": "c:f00f7942e28458c5e43a956abdb5a8e34e147c3f87597a3f0260c201e434e6d2"
+ },
+ {
+  "text": "Mayor M\u00dcLLER of GRO\u1e9eENHAIN opened the \u00c9LYS\u00c9E bridge in C\u00f3rdoba\u2028 TODAY?!",
+  "typed": "Mayor M\u00dcLLER of GRO\u1e9eENHAIN opened the \u00c9LYS\u00c9E bridge in C\u00f3rdoba TODAY?!",
+  "norm": "mayor m\u00fcller of grossenhain opened the \u00e9lys\u00e9e bridge in c\u00f3rdoba today",
+  "key": "c:65d54736756c03621aea908bf830eb80cddee52542e485dc286da24a2e771705"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx tail that gets cut",
+  "typed": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
+  "norm": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "key": "c:7e0da06dca05727bd6984299edb4d62d93cd7980a34001c832f391c951294552"
+ },
+ {
+  "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA .b",
+  "typed": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA ",
+  "norm": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "key": "c:f71c2dd4f37150f420b83d4c733aa2eb661d510e7d295621635989d95d03899c"
+ },
+ {
+  "text": "Tab\tand\u00a0nbsp\u3000ideographic space.",
+  "typed": "Tab and nbsp ideographic space.",
+  "norm": "tab and nbsp ideographic space",
+  "key": "c:0e1f0d0e8d200c62967f0cb551da86a79cb27d3da9f92893137cf0cb1b8be0fa"
+ },
+ {
+  "text": "Sep\u001carated by\u0085odd spaces",
+  "typed": "Sep arated by odd spaces",
+  "norm": "sep arated by odd spaces",
+  "key": "c:8bda232b4bd2a9796510d2f65e8bca87fa5b46da5a28cde06feeb5f94966d069"
+ },
+ {
+  "text": "The o\ufb01ce in \u039f\u0394\u039f\u03a3 street closed",
+  "typed": "The ofice in \u039f\u0394\u039f\u03a3 street closed",
+  "norm": "the ofice in \u03bf\u03b4\u03bf\u03c3 street closed",
+  "key": "c:94a33d00ccae0517d23173163e56e1f6583aef2a2ff06d7e615ca9b43bf66bca"
+ },
+ {
+  "text": "Gabriel Garc\u00eda M\u00e1rquez won the Nobel Prize in Literature in 1982",
+  "typed": "Gabriel Garc\u00eda M\u00e1rquez won the Nobel Prize in Literature in 1982",
+  "norm": "gabriel garc\u00eda m\u00e1rquez won the nobel prize in literature in 1982",
+  "key": "c:1c7fe5f873525bec1135424168d93671fb87e82b7c2de6e911a6a2ccd9d4d96c"
+ },
+ {
+  "text": "Descartes wrote 'Je pense, donc je suis' in 1637",
+  "typed": "Descartes wrote 'Je pense, donc je suis' in 1637",
+  "norm": "descartes wrote 'je pense, donc je suis' in 1637",
+  "key": "c:dc3fa0221d3e0c7f7b8827b02ba47e12f597344849d964bd7567f6c7a5b28406"
+ },
+ {
+  "text": "soft\u00adhyphen and e\u0301 combining accent",
+  "typed": "softhyphen and \u00e9 combining accent",
+  "norm": "softhyphen and \u00e9 combining accent",
+  "key": "c:8a39721bebcfa78238991853e975de0c6f50995b90aa83f71e58e256a9812655"
+ },
+ {
+  "text": "Read HTTPS://A.EXAMPLE/X and WWW.b.example now",
+  "typed": "Read and now",
+  "norm": "read and now",
+  "key": "c:359eb7ea5faf7a410612082f5b89f5beab865ab0d814d3262db9ea1ca52bcd6d"
+ },
+ {
+  "text": " .?! ",
+  "typed": ".?!",
+  "norm": "",
+  "key": "c:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "text": "",
+  "typed": "",
+  "norm": "",
+  "key": "c:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ }
+]

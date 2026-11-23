@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Outvoted accuracy benchmark claims",
+  "description": "English claims with a professional fact-check, used by web/scripts/bench.mjs and web/scripts/score.mjs. Store only the claim, the label and the link: never copy text from the fact-check article. web/scripts/bench.mjs applies the same rules plus the ones JSON Schema cannot express: ids must be unique, claims must be unique as the contract sees them (ignoring case, spacing, links and the punctuation at the end), claim length is counted as the contract counts it (spaces collapsed), and the date must not be in the future.",
+  "type": "object",
+  "required": ["rows"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path to this schema, for editors."
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/row" }
+    }
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "lang", "claim", "label", "rating", "checker", "url", "date"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 40,
+          "description": "Stable row id, for example en-001 or en-014. Never reuse an id for a different claim.",
+          "examples": ["en-001", "en-014"]
+        },
+        "lang": {
+          "enum": ["en"],
+          "description": "Language of the claim text: always en. The benchmark, like the product, is English only."
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "One self-contained English sentence, as close as possible to the fact-checker's own wording of the claim. Sent as typed to check_claim. Single line, no leading or trailing spaces."
+        },
+        "label": {
+          "enum": ["TRUE", "FALSE", "MISLEADING", "UNVERIFIABLE"],
+          "description": "The fact-checker's verdict mapped to the panel's four labels (see bench/README.md). UNVERIFIABLE is shown to users as Not enough evidence."
+        },
+        "rating": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "The fact-checker's own rating word or short phrase, as the article shows it (for example Pants on Fire!, Half-True, Mixture, No Cure). For checkers that rate with a sentence, only its first word or phrase."
+        },
+        "checker": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Fact-checking organisation, a verified IFCN signatory when the row was added (check the IFCN signatories list).",
+          "examples": ["PolitiFact", "Full Fact", "Snopes", "AAP FactCheck"]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$",
+          "maxLength": 500,
+          "description": "Link to the fact-check article (final URL after redirects)."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Publication date of the fact-check, YYYY-MM-DD."
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional, for balancing the set: health, science, nature, viral, quote, tech, history, other.",
+          "examples": ["health", "science", "viral"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional curator note, for example why a rating was mapped the way it was. Not article text."
+        }
+      }
+    }
+  }
+}

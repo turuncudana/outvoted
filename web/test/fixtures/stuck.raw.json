@@ -1,0 +1,219 @@
+{
+ "jsonrpc": "2.0",
+ "result": {
+  "hash": "0x422b74ebae43af054e9988a5950163b1a6877a6d28e7adc4beb1b41e379989e4",
+  "from_address": "0x23f752763e363026B01370b48738C1FE9c1cc1D0",
+  "to_address": "0xe8760c16A5eB8368612d421d1185B76b501F6e11",
+  "data": {
+   "calldata": "FgRhcmdzLXxncmVlbi1hcmdlbnRpbmGkAjIxMzQ2YzU5LWY5NjctNGFiOS1iM2Y1LWJhM2MwMDhlMjRlNERQb2xrYWRvdMQBaHR0cHM6Ly9wb2xrYWRvdC5uZXR3b3JrNEJyYXppbAZtZXRob2R0dmVyaWZ5X3JlY2VuY3k="
+  },
+  "value": 0,
+  "type": 2,
+  "status": "COMMITTING",
+  "result": 5,
+  "consensus_data": {
+   "votes": {},
+   "validators": [],
+   "leader_receipt": [
+    {
+     "mode": "leader",
+     "vote": null,
+     "result": "AKQReyJjb25maWRlbmNlIjogImxvdyIsICJnZW9ncmFwaHlfY29uZmlybWVkIjogZmFsc2UsICJsYXN0X2FjdGl2aXR5X2V2aWRlbmNlIjogIk5vIHJlY2VudCBkYXRlcywgYmxvZyBwb3N0cywgb3IgbmV3cyBpdGVtcyB3ZXJlIGZvdW5kIG9uIHRoZSBwcm92aWRlZCB3ZWJzaXRlIGV4Y2VycHQ7IHRoZSBzbmlwcGV0IGNvbnRhaW5zIG9ubHkgZ2VuZXJpYyBtZXRhIHRhZ3MgYW5kIG5vIGNvcHlyaWdodCB5ZWFyIG9yIGFjdGl2aXR5IHRpbWVzdGFtcHMuIiwgInZlcmlmaWVkIjogZmFsc2V9",
+     "calldata": "FgRhcmdzLXxncmVlbi1hcmdlbnRpbmGkAjIxMzQ2YzU5LWY5NjctNGFiOS1iM2Y1LWJhM2MwMDhlMjRlNERQb2xrYWRvdMQBaHR0cHM6Ly9wb2xrYWRvdC5uZXR3b3JrNEJyYXppbAZtZXRob2R0dmVyaWZ5X3JlY2VuY3k=",
+     "gas_used": 0,
+     "eq_outputs": {
+      "0": "AKQReyJjb25maWRlbmNlIjogImxvdyIsICJnZW9ncmFwaHlfY29uZmlybWVkIjogZmFsc2UsICJsYXN0X2FjdGl2aXR5X2V2aWRlbmNlIjogIk5vIHJlY2VudCBkYXRlcywgYmxvZyBwb3N0cywgb3IgbmV3cyBpdGVtcyB3ZXJlIGZvdW5kIG9uIHRoZSBwcm92aWRlZCB3ZWJzaXRlIGV4Y2VycHQ7IHRoZSBzbmlwcGV0IGNvbnRhaW5zIG9ubHkgZ2VuZXJpYyBtZXRhIHRhZ3MgYW5kIG5vIGNvcHlyaWdodCB5ZWFyIG9yIGFjdGl2aXR5IHRpbWVzdGFtcHMuIiwgInZlcmlmaWVkIjogZmFsc2V9"
+     },
+     "node_config": {
+      "address": "0x2bB088e4E6Fd1faBBd23d93F38D01f28a954A49c",
+      "primary_model": {
+       "model": "policy:prd-gpt-oss",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "openai/gpt-5.4",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "execution_stats": {
+      "llm": {
+       "tokens": {
+        "node-0x2bB088e4E6Fd1faBBd23d93F38D01f28a954A49c/policy:prd-gpt-oss": {
+         "input": 1027,
+         "total": 1350,
+         "output": 323
+        }
+       }
+      },
+      "call_counts": {
+       "CONSUME_FUEL": 1,
+       "STORAGE_READ": 51,
+       "NOTIFY_FINISHED": 1,
+       "REMAINING_FUEL_AS_GEN": 1
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 730.865453836,
+      "host_loop_enter_wait_ms": 3,
+      "host_time_per_method_ms": {
+       "CONSUME_FUEL": 0,
+       "STORAGE_READ": 6,
+       "REMAINING_FUEL_AS_GEN": 0
+      },
+      "host_total_handling_time_ms": 6,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 2
+      },
+      "host_first_method_received_s": 730.865532131,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 140060,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "0102520a2cb5b6f59cce102f08b423419c59cfb26bd297ac98562ae32f1b7e37",
+     "pending_transactions": []
+    }
+   ]
+  },
+  "gaslimit": 1,
+  "nonce": 1,
+  "r": null,
+  "s": null,
+  "v": null,
+  "created_at": "2026-11-09T12:20:14.661307+00:00",
+  "leader_only": false,
+  "execution_mode": "NORMAL",
+  "origin_address": "0x23f752763e363026B01370b48738C1FE9c1cc1D0",
+  "triggered_by": null,
+  "triggered_on": null,
+  "triggered_transactions": [],
+  "appealed": false,
+  "timestamp_awaiting_finalization": null,
+  "appeal_failed": 0,
+  "appeal_undetermined": false,
+  "consensus_history": {
+   "current_monitoring": {
+    "PENDING": 1794234512.4587717,
+    "PROPOSING": 1794234512.4676785,
+    "COMMITTING": 1794234652.6181476,
+    "PROPOSING.LEADER.RUN_END": 1794234652.5909977,
+    "PROPOSING.LEADER.RUN_START": 1794234512.4960592,
+    "PROPOSING.LEADER.EXEC_START": 1794234512.4915314,
+    "PROPOSING.VALIDATORS_SELECTED": 1794234512.481767,
+    "COMMITTING.VALIDATORS_PREPARED": 1794234652.6285846,
+    "PROPOSING.TRANSACTION_EXECUTED": 1794234652.6004043,
+    "COMMITTING.VALIDATOR_0.RUN_START": 1794234652.6667104,
+    "COMMITTING.VALIDATOR_1.RUN_START": 1794234652.698859,
+    "COMMITTING.VALIDATOR_2.RUN_START": 1794234652.7313693,
+    "COMMITTING.VALIDATOR_3.RUN_START": 1794234652.7635922,
+    "COMMITTING.VALIDATOR_4.RUN_START": 1794234652.7955103,
+    "PROPOSING.LEADER.DECODE_COMPLETE": 1794234512.5005023,
+    "PROPOSING.LEADER.RECEIPT_CREATED": 1794234652.5955486,
+    "COMMITTING.VALIDATOR_0.EXEC_START": 1794234652.6621635,
+    "COMMITTING.VALIDATOR_1.EXEC_START": 1794234652.694347,
+    "COMMITTING.VALIDATOR_2.EXEC_START": 1794234652.7266078,
+    "COMMITTING.VALIDATOR_3.EXEC_START": 1794234652.759057,
+    "COMMITTING.VALIDATOR_4.EXEC_START": 1794234652.7908993,
+    "PROPOSING.LEADER.EXECUTION_FINISHED": 1794234652.5851364,
+    "COMMITTING.VALIDATORS_EXECUTION_START": 1794234652.633332,
+    "COMMITTING.VALIDATOR_0.DECODE_COMPLETE": 1794234652.671366,
+    "COMMITTING.VALIDATOR_0_START.attempt_0": 1794234652.6382961,
+    "COMMITTING.VALIDATOR_1.DECODE_COMPLETE": 1794234652.703244,
+    "COMMITTING.VALIDATOR_1_START.attempt_0": 1794234652.6431456,
+    "COMMITTING.VALIDATOR_2.DECODE_COMPLETE": 1794234652.7358634,
+    "COMMITTING.VALIDATOR_2_START.attempt_0": 1794234652.647994,
+    "COMMITTING.VALIDATOR_3.DECODE_COMPLETE": 1794234652.767986,
+    "COMMITTING.VALIDATOR_3_START.attempt_0": 1794234652.652886,
+    "COMMITTING.VALIDATOR_4.DECODE_COMPLETE": 1794234652.7999659,
+    "COMMITTING.VALIDATOR_4_START.attempt_0": 1794234652.6577368,
+    "PROPOSING.LEADER.GENVM_EXECUTION_START": 1794234512.518931,
+    "PROPOSING.LEADER.SNAPSHOT_CREATION_END": 1794234512.5143156,
+    "PROPOSING.LEADER_NODE_CREATED.attempt_0": 1794234512.4870472,
+    "PROPOSING.LEADER.GENVM_PREPARATION_START": 1794234512.5049777,
+    "PROPOSING.LEADER.SNAPSHOT_CREATION_START": 1794234512.5098014,
+    "COMMITTING.VALIDATOR_0.GENVM_EXECUTION_START": 1794234652.6896214,
+    "COMMITTING.VALIDATOR_0.SNAPSHOT_CREATION_END": 1794234652.6850357,
+    "COMMITTING.VALIDATOR_1.GENVM_EXECUTION_START": 1794234652.7217073,
+    "COMMITTING.VALIDATOR_1.SNAPSHOT_CREATION_END": 1794234652.717071,
+    "COMMITTING.VALIDATOR_2.GENVM_EXECUTION_START": 1794234652.754389,
+    "COMMITTING.VALIDATOR_2.SNAPSHOT_CREATION_END": 1794234652.7498484,
+    "COMMITTING.VALIDATOR_3.GENVM_EXECUTION_START": 1794234652.7860048,
+    "COMMITTING.VALIDATOR_3.SNAPSHOT_CREATION_END": 1794234652.7815576,
+    "COMMITTING.VALIDATOR_4.GENVM_EXECUTION_START": 1794234652.818408,
+    "COMMITTING.VALIDATOR_4.SNAPSHOT_CREATION_END": 1794234652.8137977,
+    "COMMITTING.VALIDATOR_0.GENVM_PREPARATION_START": 1794234652.6760664,
+    "COMMITTING.VALIDATOR_0.SNAPSHOT_CREATION_START": 1794234652.6804998,
+    "COMMITTING.VALIDATOR_1.GENVM_PREPARATION_START": 1794234652.7077239,
+    "COMMITTING.VALIDATOR_1.SNAPSHOT_CREATION_START": 1794234652.7125986,
+    "COMMITTING.VALIDATOR_2.GENVM_PREPARATION_START": 1794234652.7403123,
+    "COMMITTING.VALIDATOR_2.SNAPSHOT_CREATION_START": 1794234652.7450943,
+    "COMMITTING.VALIDATOR_3.GENVM_PREPARATION_START": 1794234652.772385,
+    "COMMITTING.VALIDATOR_3.SNAPSHOT_CREATION_START": 1794234652.7770014,
+    "COMMITTING.VALIDATOR_4.GENVM_PREPARATION_START": 1794234652.8046315,
+    "COMMITTING.VALIDATOR_4.SNAPSHOT_CREATION_START": 1794234652.8092456
+   },
+   "current_status_changes": [
+    "PENDING",
+    "PROPOSING",
+    "COMMITTING"
+   ]
+  },
+  "timestamp_appeal": null,
+  "appeal_processing_time": 0,
+  "config_rotation_rounds": 3,
+  "num_of_initial_validators": 5,
+  "last_vote_timestamp": "1794232712",
+  "rotation_count": 0,
+  "appeal_leader_timeout": false,
+  "leader_timeout_validators": [],
+  "appeal_validators_timeout": false,
+  "sim_config": {
+   "signed_rollup_transaction": "0xf901c901808307a12094b7278a61aa25c888815afc32ad3cc52ff24fe57580b9016427241a9900000000000000000000000023f752763e363026b01370b48738c1fe9c1cc1d0000000000000000000000000e8760c16a5eb8368612d421d1185b76b501f6e110000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000082f880b87d1604617267732d7c677265656e2d617267656e74696e61a40232313334366335392d663936372d346162392d623366352d62613363303038653234653444506f6c6b61646f74c40168747470733a2f2f706f6c6b61646f742e6e6574776f726b344272617a696c066d6574686f64747665726966795f726563656e6379000000000000000000000000000000000000000000000000000000000000008301e482a0b21f7d01d0361b9984bb86ec9a0ab228825bce6c19d9c81d431c64e9d8cdaf68a032fee97dfea579e48f7e354934b7abaf9906be3f5f2bc40bd34dc942361349d3"
+  },
+  "value_credited": false,
+  "current_timestamp": "1794235618",
+  "sender": "0x23f752763e363026B01370b48738C1FE9c1cc1D0",
+  "recipient": "0xe8760c16A5eB8368612d421d1185B76b501F6e11",
+  "tx_slot": "0",
+  "created_timestamp": "1794226814",
+  "random_seed": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "tx_id": "0x422b74ebae43af054e9988a5950163b1a6877a6d28e7adc4beb1b41e379989e4",
+  "read_state_block_range": {
+   "activation_block": "0",
+   "processing_block": "0",
+   "proposal_block": "0"
+  },
+  "activator": "",
+  "last_leader": "0x2bB088e4E6Fd1faBBd23d93F38D01f28a954A49c",
+  "result_name": "NO_MAJORITY",
+  "tx_data": "f880b87d1604617267732d7c677265656e2d617267656e74696e61a40232313334366335392d663936372d346162392d623366352d62613363303038653234653444506f6c6b61646f74c40168747470733a2f2f706f6c6b61646f742e6e6574776f726b344272617a696c066d6574686f64747665726966795f726563656e637900",
+  "tx_execution_hash": "",
+  "eq_blocks_outputs": "0xc8c6c28000c0c080c0",
+  "messages": [],
+  "queue_type": "0",
+  "queue_position": "0",
+  "num_of_rounds": "0",
+  "last_round": {
+   "round": "0",
+   "leader_index": "0",
+   "votes_committed": "0",
+   "votes_revealed": "0",
+   "appeal_bond": "0",
+   "rotations_left": "3",
+   "result": 5,
+   "round_validators": [],
+   "validator_votes_hash": [],
+   "validator_votes": [],
+   "validator_votes_name": []
+  }
+ },
+ "id": 1
+}

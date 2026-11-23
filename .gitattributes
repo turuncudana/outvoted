@@ -1,0 +1,9 @@
+# One line ending everywhere, also in a Windows checkout: the tests and the deploy checks read
+# files byte by byte (sizes of contracts/build/*, line patterns in web/wrangler.toml and
+# web/public/_headers), so a CRLF checkout fails them.
+* text=auto eol=lf
+
+*.woff binary
+*.woff2 binary
+*.png binary
+*.ico binary

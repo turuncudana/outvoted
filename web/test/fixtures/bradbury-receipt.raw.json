@@ -1,0 +1,108 @@
+{
+ "jsonrpc": "2.0",
+ "result": {
+  "id": "0x6f32120e1b95255f4405b22f0d19a93edd972633b8ca41af205557396d8ba0cb",
+  "txOrigin": "0xecbcc7592bc8d0bd1fdddd16a13c67879d3960de",
+  "sender": "0xecbcc7592bc8d0bd1fdddd16a13c67879d3960de",
+  "recipient": "0x91693fa2972f5ae52d302ea3e4e0cc8a52434d82",
+  "activator": "0x6b12bd11174892d648dcd37aa4281b2e7018d921",
+  "status": 7,
+  "statusName": "Finalized",
+  "previousStatus": null,
+  "txSlot": 10,
+  "initialRotations": 1,
+  "numOfInitialValidators": 5,
+  "randomSeed": "0x81bf95add3c6fa526e3f6fd0a53e537d0ae12e09f0302b012bce7c421489ec4d",
+  "txExecutionHash": "0x7cc14d75f815eb3f1ef0f90fef45258b68b46845a4d83d7c1ade149ad108dfbf",
+  "txCallData": "f861b85e1600747570646174655f73746f7261676504617267730dac04566967696c6f20616d62756c6f20636f6d706c65637475732070617269617475722063726170756c61206372757220646563726574756d20616e696d757320636170746f2e00",
+  "eqBlocksOutputs": "0e076e645f6f75747305",
+  "timestamps": {
+   "Created": 1794409134,
+   "Pending": 1794409134,
+   "Activated": 1794409138,
+   "Proposed": 1794409139,
+   "Committed": 1794409145,
+   "LastVote": 1794409149,
+   "AppealSubmitted": 0,
+   "LeaderRevealed": 1794409146
+  },
+  "result": 1,
+  "txExecutionResult": 1,
+  "txExecutionResultName": "FinishedWithReturn",
+  "epoch": 21,
+  "resultHash": "0x22595792385d058771037d4e9ce1380d149c6c8a272f7c607808b8230eba2e31",
+  "validUntil": 1794410933,
+  "readStateBlockRanges": [
+   {
+    "ActivationBlock": 331892,
+    "ProcessingBlock": 331892,
+    "ProposalBlock": 331894
+   }
+  ],
+  "roundData": [
+   {
+    "round": 0,
+    "leaderIndex": 2,
+    "votesCommitted": 5,
+    "votesRevealed": 5,
+    "appealBond": 0,
+    "rotationsLeft": 1,
+    "result": 1,
+    "roundValidators": [
+     "0x2495f6290f89a9393e4222752a15c77eee8e156f",
+     "0x036d5a4a8025a7d89aa7b91bfe7c919b7cd21ef8",
+     "0xc44595edfcf4ab0a23b907ff4b067c34ba4a630f",
+     "0x2f33669f12f93e204ccf01311419fdb80a07903d",
+     "0x9b925f790500ab245f0a7ce67eb21d951ed9a80d"
+    ],
+    "validatorVotes": "AQEBAQE=",
+    "validatorVotesHash": [
+     "6825a03940c5928efac66982dbd38b7cda3cc21e7145d6b03ae1f7f2c4800a47",
+     "bedac1fc368b5c4477baf0569976deabf33b80a55ec34048239f25daf6339d78",
+     "23483e8fce6a749602e9106268fbbe70b7f985dece01ab7aef9a98bb569dde8f",
+     "6594da080c5e5807d8055760e461852d3a7d0a660f0babbae4a68d39a51d2f82",
+     "cd1bc840ff816e7bf274177a47c7efbd4b699acb82d518868493cece74b80d4e"
+    ],
+    "validatorResultHash": [
+     "22595792385d058771037d4e9ce1380d149c6c8a272f7c607808b8230eba2e31",
+     "22595792385d058771037d4e9ce1380d149c6c8a272f7c607808b8230eba2e31",
+     "22595792385d058771037d4e9ce1380d149c6c8a272f7c607808b8230eba2e31",
+     "22595792385d058771037d4e9ce1380d149c6c8a272f7c607808b8230eba2e31",
+     "22595792385d058771037d4e9ce1380d149c6c8a272f7c607808b8230eba2e31"
+    ]
+   }
+  ],
+  "fees": {
+   "deposit": "3000000000000001270",
+   "userValue": "0",
+   "distribution": {
+    "leaderTimeunitsAllocation": "60",
+    "validatorTimeunitsAllocation": "60",
+    "appealRounds": "0",
+    "executionBudgetPerRound": "1000000000000000000",
+    "totalMessageFees": "0",
+    "rotations": [
+     "2"
+    ],
+    "maxPriceGenPerTimeUnit": "1",
+    "storageFeeMaxGasPrice": "250000000",
+    "receiptFeeMaxGasPrice": "250000000"
+   },
+   "locked": {
+    "genPerTimeUnit": "1",
+    "storageUnitPrice": "250000000",
+    "receiptGasPrice": "250000000"
+   },
+   "consumed": {
+    "executionConsumed": "61886000000000",
+    "storageFeeUsed": "1000000000",
+    "messageFeesConsumed": "0",
+    "messageFeesBudgetTotal": "0"
+   },
+   "hasAllocations": false,
+   "allocations": null,
+   "allocationPolicy": "open"
+  }
+ },
+ "id": 1
+}

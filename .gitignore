@@ -1,0 +1,80 @@
+# Private word list. The matching logic (web/shared/listing.js) and a made-up example list
+# (web/shared/blocklist.example.js) are public; the real words, the file generated from them
+# and the tests that spell them are not. Check with `npm run blocklist:audit` (from web/) before a push.
+web/shared/blocklist.private.js
+web/shared/blocklist.js
+web/test/listing.private.test.mjs
+*.private.js
+*.private.mjs
+*.private.json
+
+# Secrets and local settings. The *.example files name the variables and hold no values.
+.env
+.env.*
+!.env.example
+web/.dev.vars
+web/.dev.vars.*
+!web/.dev.vars.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+keystore*/
+wallet*.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.npm/
+*.tgz
+coverage/
+
+# Local state (.wrangler/cache holds the developer's network location) and build output.
+# contracts/build/ is NOT build output to ignore: the tests and the deploy script read it.
+.wrangler/
+web/public/js/
+*.map
+artifacts/
+twin/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
+
+# Working notes, raw network dumps and frozen copies: not for the public repository
+research/
+
+# Written by every test run (current time, fresh signatures)
+web/test/.out/
+
+# Benchmark runs (bench/README.md says how to make them)
+bench/results/
+
+# Editor, assistant and OS files (.claude/ holds local absolute paths)
+.claude/
+.vscode/
+.idea/
+*.swp
+*~
+*.bak
+*.orig
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,38 @@
+{
+  "name": "outvoted-web",
+  "version": "1.0.0",
+  "description": "Outvoted website and Cloudflare Worker: a second opinion on posts and claims from a panel of GenLayer validators.",
+  "scripts": {
+    "blocklist": "node scripts/blocklist.mjs",
+    "blocklist:audit": "node scripts/blocklist-audit.mjs",
+    "build": "node scripts/blocklist.mjs && node -e \"require('node:fs').rmSync('public/js',{recursive:true,force:true})\" && esbuild src/app.js --bundle --splitting --format=esm --platform=browser --target=es2022 --minify --sourcemap=external --outdir=public/js --chunk-names=chunks/[name]-[hash]",
+    "pretest": "node scripts/blocklist.mjs",
+    "test": "node --test test/",
+    "dev": "npm run build && wrangler dev --port 8790",
+    "deploy:contract": "node scripts/deploy.mjs",
+    "deploy:site": "node scripts/deploy-site.mjs",
+    "deploy:check": "node scripts/deploy-site.mjs --check",
+    "dev:static": "npm run build && node scripts/serve.mjs",
+    "dev:mock": "npm run build && node scripts/mock-api.mjs",
+    "bench": "node scripts/bench.mjs",
+    "score": "node scripts/score.mjs",
+    "admin": "node scripts/admin.mjs",
+    "icons": "node scripts/icons.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "genlayer-js": "^1.1.8",
+    "genlayer-js-v2": "npm:genlayer-js@2.0.0-rc.3",
+    "viem": "2.57.17",
+    "workers-og": "^0.0.27"
+  },
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.158.0"
+  }
+}

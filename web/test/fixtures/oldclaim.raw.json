@@ -1,0 +1,942 @@
+{
+ "jsonrpc": "2.0",
+ "result": {
+  "hash": "0x29e6a77238d9b58e71a486ee69b226ec0fbeaac8764e7ffc7b5e183170735130",
+  "from_address": "0xFBFeA7Eeeb4C2c9F63c6bd7A92CEC21d08B83f34",
+  "to_address": "0x3a0c031576e329443eeE17885Bd61C74364b633f",
+  "data": {
+   "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt"
+  },
+  "value": 0,
+  "type": 2,
+  "status": "FINALIZED",
+  "result": 6,
+  "consensus_data": {
+   "votes": {
+    "0x0cf3809a31B0c7E0742d126451aDE1977e3748D2": "idle",
+    "0x560FBD37a10bC2B96F118071e922c9106c12Ba1d": "agree",
+    "0x709a1dDECA594C16AB3864A00Eaa2BB1Cd9b5305": "agree",
+    "0x8f1abcAF0fF10678Af925f83b2Bb8b3534c4b94b": "disagree",
+    "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605": "agree"
+   },
+   "validators": [
+    {
+     "mode": "validator",
+     "vote": "agree",
+     "result": "AAk=",
+     "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0x560FBD37a10bC2B96F118071e922c9106c12Ba1d",
+      "primary_model": {
+       "model": "policy:prd-minimax",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "anthropic/claude-sonnet-4.6",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "contract_state": {},
+     "execution_stats": {
+      "llm": {
+       "tokens": {
+        "node-0x560FBD37a10bC2B96F118071e922c9106c12Ba1d/policy:prd-minimax": {
+         "input": 2433,
+         "total": 3414,
+         "output": 981
+        }
+       }
+      },
+      "call_counts": {
+       "CONSUME_FUEL": 2,
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1,
+       "REMAINING_FUEL_AS_GEN": 2
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1470.461814647,
+      "host_loop_enter_wait_ms": 11007,
+      "host_time_per_method_ms": {
+       "CONSUME_FUEL": 0,
+       "STORAGE_READ": 3,
+       "REMAINING_FUEL_AS_GEN": 0
+      },
+      "host_total_handling_time_ms": 3,
+      "manager_run_attempt_0_error": {
+       "attempt": 0,
+       "error_type": "SocketTimeoutError",
+       "will_retry": true,
+       "duration_ms": 10003
+      },
+      "manager_run_attempt_success": {
+       "attempt": 1,
+       "duration_ms": 2
+      },
+      "host_first_method_received_s": 1470.461887938,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 22721,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "agree",
+     "result": "AAk=",
+     "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0x709a1dDECA594C16AB3864A00Eaa2BB1Cd9b5305",
+      "primary_model": {
+       "model": "policy:prd-gemma",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "anthropic/claude-sonnet-4.6",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "contract_state": {},
+     "execution_stats": {
+      "llm": {
+       "tokens": {
+        "node-0x709a1dDECA594C16AB3864A00Eaa2BB1Cd9b5305/policy:prd-gemma": {
+         "input": 2246,
+         "total": 2543,
+         "output": 297
+        }
+       }
+      },
+      "call_counts": {
+       "CONSUME_FUEL": 2,
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1,
+       "REMAINING_FUEL_AS_GEN": 2
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1464.094867178,
+      "host_loop_enter_wait_ms": 4640,
+      "host_time_per_method_ms": {
+       "CONSUME_FUEL": 0,
+       "STORAGE_READ": 3,
+       "REMAINING_FUEL_AS_GEN": 0
+      },
+      "host_total_handling_time_ms": 3,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 4618
+      },
+      "host_first_method_received_s": 1464.095231275,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 10591,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "idle",
+     "result": "AmlkbGU=",
+     "calldata": "",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0x0cf3809a31B0c7E0742d126451aDE1977e3748D2"
+     },
+     "genvm_result": {
+      "stderr": "Validator execution cancelled after quorum",
+      "stdout": "",
+      "raw_error": {
+       "fatal": false,
+       "causes": [
+        "VALIDATOR_QUORUM_REACHED"
+       ]
+      },
+      "error_code": "CONSENSUS_VALIDATOR_QUORUM_REACHED"
+     },
+     "contract_state": {},
+     "execution_stats": null,
+     "nondet_disagree": null,
+     "processing_time": 0,
+     "execution_result": "ERROR",
+     "contract_state_hash": null,
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "disagree",
+     "result": "AAk=",
+     "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0x8f1abcAF0fF10678Af925f83b2Bb8b3534c4b94b",
+      "primary_model": {
+       "model": "policy:prd-qwen",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "google/gemini-3-flash-preview",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "contract_state": {},
+     "execution_stats": {
+      "llm": {
+       "tokens": {
+        "node-0x8f1abcAF0fF10678Af925f83b2Bb8b3534c4b94b/policy:prd-qwen": {
+         "input": 2299,
+         "total": 2446,
+         "output": 147
+        }
+       }
+      },
+      "call_counts": {
+       "CONSUME_FUEL": 2,
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1,
+       "REMAINING_FUEL_AS_GEN": 2,
+       "NOTIFY_NONDET_DISAGREEMENT": 1
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1459.459831553,
+      "host_loop_enter_wait_ms": 5,
+      "host_time_per_method_ms": {
+       "CONSUME_FUEL": 0,
+       "STORAGE_READ": 4,
+       "REMAINING_FUEL_AS_GEN": 0,
+       "NOTIFY_NONDET_DISAGREEMENT": 0
+      },
+      "host_total_handling_time_ms": 4,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 3
+      },
+      "host_first_method_received_s": 1459.459908785,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": 0,
+     "processing_time": 4553,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+     "pending_transactions": []
+    }
+   ],
+   "leader_receipt": [
+    {
+     "mode": "leader",
+     "vote": null,
+     "result": "AAk=",
+     "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+     "gas_used": 0,
+     "eq_outputs": {
+      "0": "ACYJY2hlY2thYmxlEAVjbGFpbawFVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gdGhlIHllYXIgdHdvIHRob3VzYW5kIHR3ZW50eS1maXZlLgRwb3N0HgZhdXRob3IEBHRleHS8A1RoZSBFaWZmZWwgVG93ZXIgd2FzIG1vdmVkIGZyb20gUGFyaXMgdG8gQmVybGluIGluIDIwMjUDdXJsBAVxdWVyeYwCRWlmZmVsIFRvd2VyIG1vdmVkIHRvIEJlcmxpbiAyMDI1",
+      "1": "ACYJcmVhc29uaW5ntBJXaWtpcGVkaWEgZW50cmllcyBjb25maXJtIHRoZSBFaWZmZWwgVG93ZXIgcmVtYWlucyBhIGxhdHRpY2UgdG93ZXIgb24gdGhlIENoYW1wIGRlIE1hcnMgaW4gUGFyaXMsIEZyYW5jZS4gTm9uZSBvZiB0aGUgMjAyNS0yMDI2IG5ld3MgcmVzdWx0cyBtZW50aW9uIGFueSByZWxvY2F0aW9uIG9yIG1vdmUgdG8gQmVybGluLiBFc3RhYmxpc2hlZCBrbm93bGVkZ2UgYW5kIHRoZSBhYnNlbmNlIG9mIGNyZWRpYmxlIHJlcG9ydHMgaW4gdGhlIHByb3ZpZGVkIGV2aWRlbmNlIHNob3cgdGhlIGNsYWltIGlzIGluY29ycmVjdC4Hc291cmNlcw0WBXRpdGxlvAFXaWtpcGVkaWE6IEVpZmZlbCBUb3dlcgN1cmzUAmh0dHBzOi8vZW4ud2lraXBlZGlhLm9yZy93aWtpL0VpZmZlbF9Ub3dlcgdzdW1tYXJ5pARGYWxzZTogbm8gZXZpZGVuY2UgdGhlIEVpZmZlbCBUb3dlciB3YXMgcmVsb2NhdGVkIHRvIEJlcmxpbiBpbiAyMDI1Lgd2ZXJkaWN0LEZBTFNF"
+     },
+     "node_config": {
+      "address": "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605",
+      "primary_model": {
+       "model": "policy:prd-grok",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "anthropic/claude-sonnet-4.6",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "execution_stats": {
+      "llm": {
+       "tokens": {
+        "node-0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605/policy:prd-grok": {
+         "input": 2504,
+         "total": 3484,
+         "output": 980
+        }
+       }
+      },
+      "call_counts": {
+       "CONSUME_FUEL": 2,
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1,
+       "REMAINING_FUEL_AS_GEN": 2
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1436.610124939,
+      "host_loop_enter_wait_ms": 4,
+      "host_time_per_method_ms": {
+       "CONSUME_FUEL": 0,
+       "STORAGE_READ": 3,
+       "REMAINING_FUEL_AS_GEN": 0
+      },
+      "host_total_handling_time_ms": 3,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 2
+      },
+      "host_first_method_received_s": 1436.610198271,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 22181,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "agree",
+     "result": "AAk=",
+     "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605",
+      "primary_model": {
+       "model": "policy:prd-grok",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "anthropic/claude-sonnet-4.6",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "execution_stats": {
+      "llm": {
+       "tokens": {
+        "node-0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605/policy:prd-grok": {
+         "input": 2467,
+         "total": 3234,
+         "output": 767
+        }
+       }
+      },
+      "call_counts": {
+       "CONSUME_FUEL": 2,
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1,
+       "REMAINING_FUEL_AS_GEN": 2
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1459.459301784,
+      "host_loop_enter_wait_ms": 6,
+      "host_time_per_method_ms": {
+       "CONSUME_FUEL": 0,
+       "STORAGE_READ": 4,
+       "REMAINING_FUEL_AS_GEN": 0
+      },
+      "host_total_handling_time_ms": 4,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 4
+      },
+      "host_first_method_received_s": 1459.459372925,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 17072,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+     "pending_transactions": []
+    }
+   ]
+  },
+  "gaslimit": 3,
+  "nonce": 3,
+  "r": null,
+  "s": null,
+  "v": null,
+  "created_at": "2026-11-09T13:27:47.584421+00:00",
+  "leader_only": false,
+  "execution_mode": "NORMAL",
+  "origin_address": "0xFBFeA7Eeeb4C2c9F63c6bd7A92CEC21d08B83f34",
+  "triggered_by": null,
+  "triggered_on": null,
+  "triggered_transactions": [],
+  "appealed": false,
+  "timestamp_awaiting_finalization": 1794230913,
+  "appeal_failed": 0,
+  "appeal_undetermined": false,
+  "consensus_history": {
+   "consensus_results": [
+    {
+     "monitoring": {
+      "PENDING": 1794230867.7410977,
+      "ACCEPTED": 1794230913.2436662,
+      "PROPOSING": 1794230867.749225,
+      "REVEALING": 1794230913.2115004,
+      "COMMITTING": 1794230890.0289607,
+      "PROPOSING.LEADER.RUN_END": 1794230889.99202,
+      "PROPOSING.LEADER.RUN_START": 1794230867.7743976,
+      "PROPOSING.LEADER.EXEC_START": 1794230867.7701354,
+      "PROPOSING.VALIDATORS_SELECTED": 1794230867.7618792,
+      "COMMITTING.VALIDATORS_PREPARED": 1794230890.0659428,
+      "COMMITTING.VALIDATOR_0.RUN_END": 1794230907.467393,
+      "COMMITTING.VALIDATOR_1.RUN_END": 1794230913.1670356,
+      "COMMITTING.VALIDATOR_2.RUN_END": 1794230901.108531,
+      "COMMITTING.VALIDATOR_4.RUN_END": 1794230895.2267604,
+      "PROPOSING.TRANSACTION_EXECUTED": 1794230890.003731,
+      "COMMITTING.VALIDATOR_0.RUN_START": 1794230890.2449477,
+      "COMMITTING.VALIDATOR_1.RUN_START": 1794230890.3957856,
+      "COMMITTING.VALIDATOR_2.RUN_START": 1794230890.446486,
+      "COMMITTING.VALIDATOR_3.RUN_START": 1794230890.5172691,
+      "COMMITTING.VALIDATOR_4.RUN_START": 1794230890.5803123,
+      "PROPOSING.LEADER.DECODE_COMPLETE": 1794230867.7782717,
+      "PROPOSING.LEADER.RECEIPT_CREATED": 1794230889.9985905,
+      "COMMITTING.VALIDATOR_0.EXEC_START": 1794230890.232199,
+      "COMMITTING.VALIDATOR_1.EXEC_START": 1794230890.3893912,
+      "COMMITTING.VALIDATOR_2.EXEC_START": 1794230890.4406044,
+      "COMMITTING.VALIDATOR_3.EXEC_START": 1794230890.5108562,
+      "COMMITTING.VALIDATOR_4.EXEC_START": 1794230890.5718758,
+      "COMMITTING.VALIDATORS_EXECUTION_END": 1794230913.1809301,
+      "PROPOSING.LEADER.EXECUTION_FINISHED": 1794230889.9824293,
+      "COMMITTING.VALIDATOR_0_END.attempt_0": 1794230907.4772484,
+      "COMMITTING.VALIDATOR_1_END.attempt_0": 1794230913.1762445,
+      "COMMITTING.VALIDATOR_2_END.attempt_0": 1794230901.1186187,
+      "COMMITTING.VALIDATOR_4_END.attempt_0": 1794230895.26701,
+      "COMMITTING.VALIDATORS_EXECUTION_START": 1794230890.084894,
+      "COMMITTING.VALIDATION_RESULTS_GATHERED": 1794230913.1856248,
+      "COMMITTING.VALIDATOR_0.DECODE_COMPLETE": 1794230890.2819872,
+      "COMMITTING.VALIDATOR_0.RECEIPT_CREATED": 1794230907.4717793,
+      "COMMITTING.VALIDATOR_0_START.attempt_0": 1794230890.108233,
+      "COMMITTING.VALIDATOR_1.DECODE_COMPLETE": 1794230890.4050846,
+      "COMMITTING.VALIDATOR_1.RECEIPT_CREATED": 1794230913.1714773,
+      "COMMITTING.VALIDATOR_1_START.attempt_0": 1794230890.1228023,
+      "COMMITTING.VALIDATOR_2.DECODE_COMPLETE": 1794230890.453542,
+      "COMMITTING.VALIDATOR_2.RECEIPT_CREATED": 1794230901.1129665,
+      "COMMITTING.VALIDATOR_2_START.attempt_0": 1794230890.153995,
+      "COMMITTING.VALIDATOR_3.DECODE_COMPLETE": 1794230890.526418,
+      "COMMITTING.VALIDATOR_3_START.attempt_0": 1794230890.171723,
+      "COMMITTING.VALIDATOR_4.DECODE_COMPLETE": 1794230890.5887296,
+      "COMMITTING.VALIDATOR_4.RECEIPT_CREATED": 1794230895.2410145,
+      "COMMITTING.VALIDATOR_4_START.attempt_0": 1794230890.2024837,
+      "PROPOSING.LEADER.GENVM_EXECUTION_START": 1794230867.796028,
+      "PROPOSING.LEADER.SNAPSHOT_CREATION_END": 1794230867.7914295,
+      "PROPOSING.LEADER_NODE_CREATED.attempt_0": 1794230867.766059,
+      "PROPOSING.LEADER.GENVM_PREPARATION_START": 1794230867.782448,
+      "PROPOSING.LEADER.SNAPSHOT_CREATION_START": 1794230867.786806,
+      "COMMITTING.VALIDATOR_0.EXECUTION_FINISHED": 1794230907.4622827,
+      "COMMITTING.VALIDATOR_1.EXECUTION_FINISHED": 1794230913.1620786,
+      "COMMITTING.VALIDATOR_2.EXECUTION_FINISHED": 1794230901.1029687,
+      "COMMITTING.VALIDATOR_4.EXECUTION_FINISHED": 1794230895.2011514,
+      "COMMITTING.VALIDATOR_0.GENVM_EXECUTION_START": 1794230890.3806794,
+      "COMMITTING.VALIDATOR_0.SNAPSHOT_CREATION_END": 1794230890.3630574,
+      "COMMITTING.VALIDATOR_1.GENVM_EXECUTION_START": 1794230890.4352496,
+      "COMMITTING.VALIDATOR_1.SNAPSHOT_CREATION_END": 1794230890.4273944,
+      "COMMITTING.VALIDATOR_2.GENVM_EXECUTION_START": 1794230890.4968212,
+      "COMMITTING.VALIDATOR_2.SNAPSHOT_CREATION_END": 1794230890.48678,
+      "COMMITTING.VALIDATOR_3.GENVM_EXECUTION_START": 1794230890.5642498,
+      "COMMITTING.VALIDATOR_3.SNAPSHOT_CREATION_END": 1794230890.5561526,
+      "COMMITTING.VALIDATOR_4.GENVM_EXECUTION_START": 1794230890.640647,
+      "COMMITTING.VALIDATOR_4.SNAPSHOT_CREATION_END": 1794230890.6320357,
+      "COMMITTING.VALIDATOR_0.GENVM_PREPARATION_START": 1794230890.3211043,
+      "COMMITTING.VALIDATOR_0.SNAPSHOT_CREATION_START": 1794230890.3515277,
+      "COMMITTING.VALIDATOR_1.GENVM_PREPARATION_START": 1794230890.4141402,
+      "COMMITTING.VALIDATOR_1.SNAPSHOT_CREATION_START": 1794230890.421391,
+      "COMMITTING.VALIDATOR_2.GENVM_PREPARATION_START": 1794230890.46114,
+      "COMMITTING.VALIDATOR_2.SNAPSHOT_CREATION_START": 1794230890.477395,
+      "COMMITTING.VALIDATOR_3.GENVM_PREPARATION_START": 1794230890.541502,
+      "COMMITTING.VALIDATOR_3.SNAPSHOT_CREATION_START": 1794230890.54807,
+      "COMMITTING.VALIDATOR_4.GENVM_PREPARATION_START": 1794230890.601327,
+      "COMMITTING.VALIDATOR_4.SNAPSHOT_CREATION_START": 1794230890.6197658
+     },
+     "leader_result": [
+      {
+       "mode": "leader",
+       "vote": null,
+       "result": "AAk=",
+       "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+       "gas_used": 0,
+       "eq_outputs": {
+        "0": "ACYJY2hlY2thYmxlEAVjbGFpbawFVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gdGhlIHllYXIgdHdvIHRob3VzYW5kIHR3ZW50eS1maXZlLgRwb3N0HgZhdXRob3IEBHRleHS8A1RoZSBFaWZmZWwgVG93ZXIgd2FzIG1vdmVkIGZyb20gUGFyaXMgdG8gQmVybGluIGluIDIwMjUDdXJsBAVxdWVyeYwCRWlmZmVsIFRvd2VyIG1vdmVkIHRvIEJlcmxpbiAyMDI1",
+        "1": "ACYJcmVhc29uaW5ntBJXaWtpcGVkaWEgZW50cmllcyBjb25maXJtIHRoZSBFaWZmZWwgVG93ZXIgcmVtYWlucyBhIGxhdHRpY2UgdG93ZXIgb24gdGhlIENoYW1wIGRlIE1hcnMgaW4gUGFyaXMsIEZyYW5jZS4gTm9uZSBvZiB0aGUgMjAyNS0yMDI2IG5ld3MgcmVzdWx0cyBtZW50aW9uIGFueSByZWxvY2F0aW9uIG9yIG1vdmUgdG8gQmVybGluLiBFc3RhYmxpc2hlZCBrbm93bGVkZ2UgYW5kIHRoZSBhYnNlbmNlIG9mIGNyZWRpYmxlIHJlcG9ydHMgaW4gdGhlIHByb3ZpZGVkIGV2aWRlbmNlIHNob3cgdGhlIGNsYWltIGlzIGluY29ycmVjdC4Hc291cmNlcw0WBXRpdGxlvAFXaWtpcGVkaWE6IEVpZmZlbCBUb3dlcgN1cmzUAmh0dHBzOi8vZW4ud2lraXBlZGlhLm9yZy93aWtpL0VpZmZlbF9Ub3dlcgdzdW1tYXJ5pARGYWxzZTogbm8gZXZpZGVuY2UgdGhlIEVpZmZlbCBUb3dlciB3YXMgcmVsb2NhdGVkIHRvIEJlcmxpbiBpbiAyMDI1Lgd2ZXJkaWN0LEZBTFNF"
+       },
+       "node_config": {
+        "address": "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605",
+        "primary_model": {
+         "model": "policy:prd-grok",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "anthropic/claude-sonnet-4.6",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "llm": {
+         "tokens": {
+          "node-0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605/policy:prd-grok": {
+           "input": 2504,
+           "total": 3484,
+           "output": 980
+          }
+         }
+        },
+        "call_counts": {
+         "CONSUME_FUEL": 2,
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1,
+         "REMAINING_FUEL_AS_GEN": 2
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1436.610124939,
+        "host_loop_enter_wait_ms": 4,
+        "host_time_per_method_ms": {
+         "CONSUME_FUEL": 0,
+         "STORAGE_READ": 3,
+         "REMAINING_FUEL_AS_GEN": 0
+        },
+        "host_total_handling_time_ms": 3,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 2
+        },
+        "host_first_method_received_s": 1436.610198271,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 22181,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "agree",
+       "result": "AAk=",
+       "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605",
+        "primary_model": {
+         "model": "policy:prd-grok",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "anthropic/claude-sonnet-4.6",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "llm": {
+         "tokens": {
+          "node-0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605/policy:prd-grok": {
+           "input": 2467,
+           "total": 3234,
+           "output": 767
+          }
+         }
+        },
+        "call_counts": {
+         "CONSUME_FUEL": 2,
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1,
+         "REMAINING_FUEL_AS_GEN": 2
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1459.459301784,
+        "host_loop_enter_wait_ms": 6,
+        "host_time_per_method_ms": {
+         "CONSUME_FUEL": 0,
+         "STORAGE_READ": 4,
+         "REMAINING_FUEL_AS_GEN": 0
+        },
+        "host_total_handling_time_ms": 4,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 4
+        },
+        "host_first_method_received_s": 1459.459372925,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 17072,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+       "pending_transactions": []
+      }
+     ],
+     "status_changes": [
+      "PENDING",
+      "PROPOSING",
+      "COMMITTING",
+      "REVEALING",
+      "ACCEPTED"
+     ],
+     "consensus_round": "Accepted",
+     "validator_results": [
+      {
+       "mode": "validator",
+       "vote": "agree",
+       "result": "AAk=",
+       "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0x560FBD37a10bC2B96F118071e922c9106c12Ba1d",
+        "primary_model": {
+         "model": "policy:prd-minimax",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "anthropic/claude-sonnet-4.6",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "llm": {
+         "tokens": {
+          "node-0x560FBD37a10bC2B96F118071e922c9106c12Ba1d/policy:prd-minimax": {
+           "input": 2433,
+           "total": 3414,
+           "output": 981
+          }
+         }
+        },
+        "call_counts": {
+         "CONSUME_FUEL": 2,
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1,
+         "REMAINING_FUEL_AS_GEN": 2
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1470.461814647,
+        "host_loop_enter_wait_ms": 11007,
+        "host_time_per_method_ms": {
+         "CONSUME_FUEL": 0,
+         "STORAGE_READ": 3,
+         "REMAINING_FUEL_AS_GEN": 0
+        },
+        "host_total_handling_time_ms": 3,
+        "manager_run_attempt_0_error": {
+         "attempt": 0,
+         "error_type": "SocketTimeoutError",
+         "will_retry": true,
+         "duration_ms": 10003
+        },
+        "manager_run_attempt_success": {
+         "attempt": 1,
+         "duration_ms": 2
+        },
+        "host_first_method_received_s": 1470.461887938,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 22721,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "agree",
+       "result": "AAk=",
+       "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0x709a1dDECA594C16AB3864A00Eaa2BB1Cd9b5305",
+        "primary_model": {
+         "model": "policy:prd-gemma",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "anthropic/claude-sonnet-4.6",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "llm": {
+         "tokens": {
+          "node-0x709a1dDECA594C16AB3864A00Eaa2BB1Cd9b5305/policy:prd-gemma": {
+           "input": 2246,
+           "total": 2543,
+           "output": 297
+          }
+         }
+        },
+        "call_counts": {
+         "CONSUME_FUEL": 2,
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1,
+         "REMAINING_FUEL_AS_GEN": 2
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1464.094867178,
+        "host_loop_enter_wait_ms": 4640,
+        "host_time_per_method_ms": {
+         "CONSUME_FUEL": 0,
+         "STORAGE_READ": 3,
+         "REMAINING_FUEL_AS_GEN": 0
+        },
+        "host_total_handling_time_ms": 3,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 4618
+        },
+        "host_first_method_received_s": 1464.095231275,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 10591,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "idle",
+       "result": "AmlkbGU=",
+       "calldata": "",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0x0cf3809a31B0c7E0742d126451aDE1977e3748D2"
+       },
+       "genvm_result": {
+        "stderr": "Validator execution cancelled after quorum",
+        "stdout": "",
+        "raw_error": {
+         "fatal": false,
+         "causes": [
+          "VALIDATOR_QUORUM_REACHED"
+         ]
+        },
+        "error_code": "CONSENSUS_VALIDATOR_QUORUM_REACHED"
+       },
+       "contract_state": {},
+       "execution_stats": null,
+       "nondet_disagree": null,
+       "processing_time": 0,
+       "execution_result": "ERROR",
+       "contract_state_hash": null,
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "disagree",
+       "result": "AAk=",
+       "calldata": "FgRhcmdzFbwDVGhlIEVpZmZlbCBUb3dlciB3YXMgbW92ZWQgZnJvbSBQYXJpcyB0byBCZXJsaW4gaW4gMjAyNQUGbWV0aG9kXGNoZWNrX2NsYWlt",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0x8f1abcAF0fF10678Af925f83b2Bb8b3534c4b94b",
+        "primary_model": {
+         "model": "policy:prd-qwen",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "google/gemini-3-flash-preview",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "llm": {
+         "tokens": {
+          "node-0x8f1abcAF0fF10678Af925f83b2Bb8b3534c4b94b/policy:prd-qwen": {
+           "input": 2299,
+           "total": 2446,
+           "output": 147
+          }
+         }
+        },
+        "call_counts": {
+         "CONSUME_FUEL": 2,
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1,
+         "REMAINING_FUEL_AS_GEN": 2,
+         "NOTIFY_NONDET_DISAGREEMENT": 1
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1459.459831553,
+        "host_loop_enter_wait_ms": 5,
+        "host_time_per_method_ms": {
+         "CONSUME_FUEL": 0,
+         "STORAGE_READ": 4,
+         "REMAINING_FUEL_AS_GEN": 0,
+         "NOTIFY_NONDET_DISAGREEMENT": 0
+        },
+        "host_total_handling_time_ms": 4,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 3
+        },
+        "host_first_method_received_s": 1459.459908785,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": 0,
+       "processing_time": 4553,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "9df72efcd24fef32bbf72b6eea976858122d4766a8e4f053464a049ff3d21e83",
+       "pending_transactions": []
+      }
+     ]
+    }
+   ],
+   "current_monitoring": {
+    "FINALIZED": 1794230943.734513,
+    "COMMITTING.VALIDATOR_3.RUN_END": 1794230913.4701207,
+    "COMMITTING.VALIDATOR_3.RECEIPT_CREATED": 1794230913.4751441,
+    "COMMITTING.VALIDATOR_3.EXECUTION_FINISHED": 1794230913.4646566
+   },
+   "current_status_changes": [
+    "FINALIZED"
+   ]
+  },
+  "timestamp_appeal": null,
+  "appeal_processing_time": 0,
+  "config_rotation_rounds": 3,
+  "num_of_initial_validators": 5,
+  "last_vote_timestamp": "1794230913",
+  "rotation_count": 0,
+  "appeal_leader_timeout": false,
+  "leader_timeout_validators": [],
+  "appeal_validators_timeout": false,
+  "sim_config": {
+   "signed_rollup_transaction": "0xf9018903808307a12094b7278a61aa25c888815afc32ad3cc52ff24fe57580b9012427241a99000000000000000000000000fbfea7eeeb4c2c9f63c6bd7a92cec21d08b83f340000000000000000000000003a0c031576e329443eee17885bd61c74364b633f0000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000059f857b85416046172677315bc035468652045696666656c20546f77657220776173206d6f7665642066726f6d20506172697320746f204265726c696e20696e203230323505066d6574686f645c636865636b5f636c61696d00000000000000008301e482a02236b85f96d913a21a2a38d96f49be31aed2c58cb1f3386d69d5ead54725da6da05b844b032a79202796a7b2bcfb9d2b8144f7810a84688fc804ac8b59bb0934ba"
+  },
+  "value_credited": false,
+  "current_timestamp": "1794235617",
+  "sender": "0xFBFeA7Eeeb4C2c9F63c6bd7A92CEC21d08B83f34",
+  "recipient": "0x3a0c031576e329443eeE17885Bd61C74364b633f",
+  "tx_slot": "0",
+  "created_timestamp": "1794230867",
+  "random_seed": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "tx_id": "0x29e6a77238d9b58e71a486ee69b226ec0fbeaac8764e7ffc7b5e183170735130",
+  "read_state_block_range": {
+   "activation_block": "0",
+   "processing_block": "0",
+   "proposal_block": "0"
+  },
+  "activator": "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605",
+  "last_leader": "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605",
+  "result_name": "MAJORITY_AGREE",
+  "tx_data": "f857b85416046172677315bc035468652045696666656c20546f77657220776173206d6f7665642066726f6d20506172697320746f204265726c696e20696e203230323505066d6574686f645c636865636b5f636c61696d00",
+  "tx_execution_hash": "0x45968217d26eda141ae4ad46722f49ed64ed97e82e8b34ed38645211ddccadba",
+  "eq_blocks_outputs": "0xcdc6c28000c0c080c5c480c28000",
+  "messages": [],
+  "queue_type": "0",
+  "queue_position": "0",
+  "num_of_rounds": "1",
+  "last_round": {
+   "round": "0",
+   "leader_index": "0",
+   "votes_committed": "5",
+   "votes_revealed": "5",
+   "appeal_bond": "0",
+   "rotations_left": "3",
+   "result": 6,
+   "round_validators": [
+    "0xe83D7241D0FF0f1f808B9ab3cb06dD2565bDc605",
+    "0x560FBD37a10bC2B96F118071e922c9106c12Ba1d",
+    "0x709a1dDECA594C16AB3864A00Eaa2BB1Cd9b5305",
+    "0x0cf3809a31B0c7E0742d126451aDE1977e3748D2",
+    "0x8f1abcAF0fF10678Af925f83b2Bb8b3534c4b94b"
+   ],
+   "validator_votes_hash": [
+    "0x656e43c324233d6e594bf48456936f24e44eefe7e2ad6a2b87daf3f86f62039e",
+    "0xb3d00952bd7285671930f84bf3502ec938539b7a4733872d94c2e094db6cbdd3",
+    "0x2a22b9f78a534c6d99ec2247717d06a07518e6c84ff2fb84216af439dd9f242d",
+    "0xd980a023afeff39a13dea7bbbf9c1ffa3d5a74f31f51a8f2424dbd484e0f68cf",
+    "0x91e3a49be5d1e27ab431124e82999b56e078b231ebb79a394bbd277fd0c2d64b"
+   ],
+   "validator_votes": [
+    1,
+    1,
+    1,
+    5,
+    2
+   ],
+   "validator_votes_name": [
+    "AGREE",
+    "AGREE",
+    "AGREE",
+    "IDLE",
+    "DISAGREE"
+   ]
+  }
+ },
+ "id": 1
+}

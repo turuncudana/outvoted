@@ -1,0 +1,106 @@
+name = "outvoted"
+main = "worker/index.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# This top-level configuration is the local one (`wrangler dev`). The public site is deployed from
+# [env.production] at the end of this file: `npm run deploy:site` (see web/DEPLOY.md).
+
+# Static site. The Worker runs first for every path except the built files it has nothing to add
+# to (the scripts, the fonts, the stylesheet and the images, which get their headers from
+# public/_headers). So every page and API answer carries the Worker's security headers, the app's
+# own pages (/promises, /how, /stats, /removed, /privacy, /terms) get their own title and absolute
+# og: links (link previews need absolute URLs, and only the Worker knows SITE_ORIGIN), /robots.txt
+# gains its Sitemap line, and a path nobody knows answers 404 instead of the home page with 200.
+# For those the Worker asks the asset layer, which answers an unknown path with index.html
+# (single-page app). "/__scheduled" is how `wrangler dev --test-scheduled` triggers the cron.
+[assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = [
+  "/*",
+  "!/js/*", "!/fonts/*", "!/styles.css", "!/og-home.png", "!/favicon.ico", "!/apple-touch-icon.png",
+]
+
+# Workers Logs: the cron's report, card errors and contract-read timings are kept and searchable
+# in the dashboard instead of being visible only while tailing.
+[observability]
+enabled = true
+
+[vars]
+# "" means: use the request's origin (local development). The public site must set it, see
+# [env.production.vars]: with it empty, links follow whatever host was asked for.
+SITE_ORIGIN = ""
+MENTION_GENLAYER = "false"
+SHOW_MODEL_SETUP = "false"
+# "true" pauses new checks and promises in the app; the owner can also flip it with
+# POST /api/admin/pause (stored in D1).
+WRITES_PAUSED = "false"
+# The relay (docs/relay-design.md): on a network with fees (Testnet Bradbury) the Worker sends
+# visitors' writes with its own funded key and pays the fee deposit. Unused on studionet.
+RELAY_DAILY_CAP = "200"        # relayed transactions per UTC day, all visitors together
+RELAY_PER_VISITOR_DAY = "10"   # per visitor (daily hash of address and user agent)
+RELAY_PER_ADDRESS_DAY = "30"   # per network address, whatever its user agent
+RELAY_MIN_BALANCE_GEN = "2"    # no relaying while the relay's balance is below this
+# Optional: PROOF_CHAIN_ID (only if `call.mjs proof_domain` reports another chain id than the
+# network table), RELAY_LEADER_UNITS and RELAY_VALIDATOR_UNITS (fee budget overrides).
+
+# Off-chain mirror (BN-06). Locally: wrangler d1 migrations apply DB --local.
+# Windows: when the project folder is deep, the local database file under .wrangler/state passes
+# the 260-character path limit and wrangler answers "internal error". Pass the same short
+# --persist-to <dir> to both `d1 migrations apply DB --local` and `wrangler dev`.
+[[d1_databases]]
+binding = "DB"
+database_name = "outvoted"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Mirror sync every 2 minutes.
+[triggers]
+crons = ["*/2 * * * *"]
+
+# Secret ADMIN_TOKEN: wrangler secret put ADMIN_TOKEN (locally in .dev.vars; see .dev.vars.example).
+# Secret RELAY_KEY (fee networks only): the private key the relay sends with, 0x and 64 hex
+# characters. A fresh key that holds a few GEN, never the deployer's key (the Worker refuses the
+# address named as DEPLOYER in config.js). npx wrangler secret put RELAY_KEY --env production;
+# locally a line in .dev.vars. Without it the site is read only on a fee network.
+#
+# Local testing only: DEV_GEN and DEV_CONTRACT (optionally DEV_FIRST_ID and DEV_NETWORK) point the
+# mirror at another contract without editing config.js, and RPC_URL (optionally EXPLORER_API)
+# points the reads at another Studio. They apply only together with ALLOW_DEV_OVERRIDES:true, which
+# is never set here or in production, e.g.
+#   wrangler dev --port 8792 --test-scheduled --var ALLOW_DEV_OVERRIDES:true --var DEV_GEN:dev --var DEV_CONTRACT:0x...
+
+# ------------------------------------------------------------------ the public site
+#
+# Deployed with `npm run deploy:site` (scripts/deploy-site.mjs), which refuses to run while the
+# three placeholders below are unfilled:
+#   1. database_id: `npx wrangler d1 create outvoted` prints it.
+#   2. SITE_ORIGIN: the public https origin, without a trailing slash.
+#   3. routes: the same host as a custom domain.
+# workers.dev and preview addresses are off, so the site has exactly one address;
+# ENFORCE_SITE_ORIGIN redirects any other host that still reaches the Worker to SITE_ORIGIN.
+# vars and bindings are not inherited by an environment, so they are repeated here.
+[env.production]
+name = "outvoted"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "outvoted.xyz", custom_domain = true }, { pattern = "www.outvoted.xyz", custom_domain = true }]
+
+[env.production.vars]
+SITE_ORIGIN = "https://outvoted.xyz"
+ENFORCE_SITE_ORIGIN = "true"
+MENTION_GENLAYER = "false"
+SHOW_MODEL_SETUP = "false"
+WRITES_PAUSED = "false"
+RELAY_DAILY_CAP = "200"
+RELAY_PER_VISITOR_DAY = "10"
+RELAY_PER_ADDRESS_DAY = "30"
+RELAY_MIN_BALANCE_GEN = "2"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "outvoted"
+database_id = "02360e60-8bd8-414c-b447-77868c8e0250"
+migrations_dir = "migrations"

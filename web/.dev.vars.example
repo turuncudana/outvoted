@@ -1,0 +1,8 @@
+# Copy to web/.dev.vars for local runs (wrangler dev reads it). Never commit the copy.
+# In production this is a secret: npx wrangler secret put ADMIN_TOKEN --env production
+# Use at least 32 random bytes, for example the output of: openssl rand -base64 32
+ADMIN_TOKEN=
+# Only on a network with fees (Testnet Bradbury): the private key the relay sends visitors' writes
+# with, 0x followed by 64 hex characters. A fresh key funded with a few GEN, never the deployer's.
+# In production: npx wrangler secret put RELAY_KEY --env production
+RELAY_KEY=

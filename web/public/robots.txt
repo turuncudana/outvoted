@@ -1,0 +1,6 @@
+# Crawlers may read every page and the share cards (/og/), which X and WhatsApp need.
+# The API and the wait screens for pending requests are not worth indexing.
+User-agent: *
+Disallow: /api/
+Disallow: /t/
+Allow: /

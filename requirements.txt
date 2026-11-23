@@ -1,0 +1,4 @@
+genlayer-test==0.29.2
+genvm-linter
+pytest
+python-minifier==3.4.0

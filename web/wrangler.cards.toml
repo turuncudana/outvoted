@@ -1,0 +1,14 @@
+# Dev only: share-card preview. Never deployed. Run from web/ (on Windows, pass a short state folder
+# outside a deep project folder, or wrangler fails with "internal error"):
+#   node node_modules/wrangler/bin/wrangler.js dev --config wrangler.cards.toml --port 8793 --persist-to <short folder>
+# then open http://localhost:8793/og/sample/FALSE.png?jury=3,1,1,2 (see worker/dev-cards.js).
+name = "outvoted-cards-dev"
+main = "worker/dev-cards.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+# Same static files as the site: the card fonts load from public/fonts.
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true

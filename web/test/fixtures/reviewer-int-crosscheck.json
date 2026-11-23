@@ -1,0 +1,39 @@
+{
+ "made_at_ms": 1795457698599,
+ "chain_id": 4221,
+ "contract": "0x8DA927F27DB06371C078b4ABa32DCB33cA3e437a",
+ "maker": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+ "sends": [
+  {
+   "contract": "0x8DA927F27DB06371C078b4ABa32DCB33cA3e437a",
+   "method": "make_promise",
+   "args": [
+    "jack",
+    "I will publish the source code under an open licence éà 🚀",
+    "https://example.org/proof",
+    "2027-09-19",
+    "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a:1795457698304:0xa66ac3b10993359ede658357a44f11075e0e3669539d2d24bc18818dee32ebce2b072657f8806e4e13a9437ee5f2fb356c0e922871eff4e64ff7f45058351a431b"
+   ]
+  },
+  {
+   "contract": "0x8DA927F27DB06371C078b4ABa32DCB33cA3e437a",
+   "method": "settle_promise",
+   "args": [
+    100001,
+    [
+     "https://example.org/more"
+    ],
+    "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a:1795457698579:0xd4910722f16cbe6eb74a8b7a0c9bde10ace08d5c26f761401d3a523d5935eada1dd90d0ad27312c9300e832f59c18a46b4d6212d7bd9e25d04d3a4755949d4871c"
+   ]
+  },
+  {
+   "contract": "0x8DA927F27DB06371C078b4ABa32DCB33cA3e437a",
+   "method": "settle_promise",
+   "args": [
+    100001,
+    [],
+    "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a:1795457698588:0x2d410bc8cbfcad71b957a862a0adffc4c3162f4b21751d479d75c32a0f1e997867959d44a53bf940722d0b7d1d5b2d481434f2c87941cd977c842e85e2fc9b091c"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "./claims.schema.json",
+  "rows": [
+    {
+      "id": "en-001",
+      "lang": "en",
+      "claim": "A diet of no sugar, hot water mixed with lemon, and drinking coconut oil kills cancer.",
+      "label": "FALSE",
+      "rating": "No Cure",
+      "checker": "Lead Stories",
+      "url": "https://leadstories.com/hoax-alert/2020/09/fact-check-a-diet-of-no-sugar-mixing-lemon-and-hot-water-and-drinking-coconut-oil-does-not-kill-cancer.html",
+      "date": "2020-09-28",
+      "topic": "health"
+    },
+    {
+      "id": "en-002",
+      "lang": "en",
+      "claim": "Wearing sunglasses causes cancer.",
+      "label": "FALSE",
+      "rating": "False",
+      "checker": "Full Fact",
+      "url": "https://fullfact.org/health/theres-still-no-evidence-that-wearing-sunglasses-causes-cancer/",
+      "date": "2026-09-29",
+      "topic": "health",
+      "note": "Full Fact rates with a short sentence; this one starts with False."
+    },
+    {
+      "id": "en-003",
+      "lang": "en",
+      "claim": "High-altitude footage that shows a completely flat horizon proves that the Earth is flat.",
+      "label": "FALSE",
+      "rating": "Pants on Fire!",
+      "checker": "PolitiFact",
+      "url": "https://politifact.com/factchecks/2024/may/29/facebook-posts/earth-is-round-and-high-altitude-footage-doesnt-pr/",
+      "date": "2024-05-29",
+      "topic": "science"
+    },
+    {
+      "id": "en-004",
+      "lang": "en",
+      "claim": "In June 2023 more than 200 dogs lined up around the block in San Jose, California, for a man's 100th birthday celebration.",
+      "label": "TRUE",
+      "rating": "True",
+      "checker": "PolitiFact",
+      "url": "https://politifact.com/factchecks/2023/jul/06/facebook-posts/good-enough-to-be-true-mans-100th-birthday-dog-par/",
+      "date": "2023-07-06",
+      "topic": "viral",
+      "note": "Truth-O-Meter True; the ruling line names the series, Good Enough to Be True. Place and month come from the fact-check; the man is not named, to keep private people out of the set."
+    },
+    {
+      "id": "en-005",
+      "lang": "en",
+      "claim": "In 2022 the Earth started spinning faster than ever before, and scientists were gravely concerned.",
+      "label": "MISLEADING",
+      "rating": "Half-True",
+      "checker": "PolitiFact",
+      "url": "https://politifact.com/factchecks/2022/aug/31/facebook-posts/earth-spun-little-faster-recently-scientists-arent/",
+      "date": "2022-08-31",
+      "topic": "science",
+      "note": "PolitiFact Half True and Mostly False map to MISLEADING."
+    },
+    {
+      "id": "en-006",
+      "lang": "en",
+      "claim": "Albert Einstein said that if bees disappeared from the Earth, mankind would soon perish.",
+      "label": "UNVERIFIABLE",
+      "rating": "Unproven (retired)",
+      "checker": "Snopes",
+      "url": "https://www.snopes.com/fact-check/einstein-on-bees/",
+      "date": "2007-04-21",
+      "topic": "quote",
+      "note": "Unproven maps to UNVERIFIABLE. A panel answering FALSE (misattributed) is the expected borderline case."
+    },
+    {
+      "id": "en-007",
+      "lang": "en",
+      "claim": "The daddy longlegs is the world's most poisonous animal.",
+      "label": "FALSE",
+      "rating": "False",
+      "checker": "Snopes",
+      "url": "https://www.snopes.com/fact-check/daddy-longlegs/",
+      "date": "2003-08-06",
+      "topic": "nature"
+    },
+    {
+      "id": "en-008",
+      "lang": "en",
+      "claim": "Filmmakers staged lemming suicide scenes for the Disney nature documentary White Wilderness.",
+      "label": "TRUE",
+      "rating": "True",
+      "checker": "Snopes",
+      "url": "https://www.snopes.com/fact-check/white-wilderness-lemming-suicide/",
+      "date": "1996-02-27",
+      "topic": "history"
+    },
+    {
+      "id": "en-009",
+      "lang": "en",
+      "claim": "Coca-Cola's initial transliteration of its name into Chinese produced a rendering whose meaning was 'bite the wax tadpole'.",
+      "label": "MISLEADING",
+      "rating": "Mixture",
+      "checker": "Snopes",
+      "url": "https://www.snopes.com/fact-check/bite-the-wax-tadpole/",
+      "date": "1999-04-05",
+      "topic": "history",
+      "note": "Snopes Mixture maps to MISLEADING."
+    },
+    {
+      "id": "en-010",
+      "lang": "en",
+      "claim": "Pricking all ten fingertips of a person having a stroke with a sterilised needle until they bleed makes the person regain consciousness.",
+      "label": "FALSE",
+      "rating": "False",
+      "checker": "AAP FactCheck",
+      "url": "https://www.aap.com.au/factcheck/purported-needle-treatment-for-stroke-victims-misses-the-point/",
+      "date": "2021-09-16",
+      "topic": "health",
+      "note": "Rating and date from the article itself: its ClaimReview markup has an empty claim and rating and the date 2025-02-07."
+    }
+  ]
+}

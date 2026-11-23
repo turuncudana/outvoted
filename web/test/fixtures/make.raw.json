@@ -1,0 +1,743 @@
+{
+ "jsonrpc": "2.0",
+ "result": {
+  "hash": "0x825672fb33ef55e1e0e97ee29601d7f54b4bcc5c3e15872219881b161636255d",
+  "from_address": "0xFBFeA7Eeeb4C2c9F63c6bd7A92CEC21d08B83f34",
+  "to_address": "0xC5d807ee4dbdA3678EB1a1082203550Fc1449262",
+  "data": {
+   "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl"
+  },
+  "value": 0,
+  "type": 2,
+  "status": "FINALIZED",
+  "result": 6,
+  "consensus_data": {
+   "votes": {
+    "0x29300188B54F5BFEE91542595611603b4B201008": "agree",
+    "0x2C93031BCCd12836A67f81a249e68abAFEaac2E5": "idle",
+    "0x37CD8552B86b2B662eCfb69C4A1253dBE41EB4C1": "idle",
+    "0xc675c2B7E1F066B7c1D2fe54EF7B76C91CdFa5F4": "agree",
+    "0xe1626534791FC675ED813Cc2C89C427866526113": "agree"
+   },
+   "validators": [
+    {
+     "mode": "validator",
+     "vote": "agree",
+     "result": "AAk=",
+     "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0xe1626534791FC675ED813Cc2C89C427866526113",
+      "primary_model": {
+       "model": "policy:prd-mistral",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "anthropic/claude-sonnet-4.6",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "contract_state": {},
+     "execution_stats": {
+      "call_counts": {
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1980.670402595,
+      "host_loop_enter_wait_ms": 11,
+      "host_time_per_method_ms": {
+       "STORAGE_READ": 9
+      },
+      "host_total_handling_time_ms": 9,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 9
+      },
+      "host_first_method_received_s": 1980.670655469,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 1205,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "idle",
+     "result": "AmlkbGU=",
+     "calldata": "",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0x2C93031BCCd12836A67f81a249e68abAFEaac2E5"
+     },
+     "genvm_result": {
+      "stderr": "Validator execution cancelled after quorum",
+      "stdout": "",
+      "raw_error": {
+       "fatal": false,
+       "causes": [
+        "VALIDATOR_QUORUM_REACHED"
+       ]
+      },
+      "error_code": "CONSENSUS_VALIDATOR_QUORUM_REACHED"
+     },
+     "contract_state": {},
+     "execution_stats": null,
+     "nondet_disagree": null,
+     "processing_time": 0,
+     "execution_result": "ERROR",
+     "contract_state_hash": null,
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "idle",
+     "result": "AmlkbGU=",
+     "calldata": "",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0x37CD8552B86b2B662eCfb69C4A1253dBE41EB4C1"
+     },
+     "genvm_result": {
+      "stderr": "Validator execution cancelled after quorum",
+      "stdout": "",
+      "raw_error": {
+       "fatal": false,
+       "causes": [
+        "VALIDATOR_QUORUM_REACHED"
+       ]
+      },
+      "error_code": "CONSENSUS_VALIDATOR_QUORUM_REACHED"
+     },
+     "contract_state": {},
+     "execution_stats": null,
+     "nondet_disagree": null,
+     "processing_time": 0,
+     "execution_result": "ERROR",
+     "contract_state_hash": null,
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "agree",
+     "result": "AAk=",
+     "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0xc675c2B7E1F066B7c1D2fe54EF7B76C91CdFa5F4",
+      "primary_model": {
+       "model": "policy:prd-deepseek",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "anthropic/claude-sonnet-4.6",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "contract_state": {},
+     "execution_stats": {
+      "call_counts": {
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1980.669104926,
+      "host_loop_enter_wait_ms": 8,
+      "host_time_per_method_ms": {
+       "STORAGE_READ": 9
+      },
+      "host_total_handling_time_ms": 9,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 6
+      },
+      "host_first_method_received_s": 1980.669266709,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 1032,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+     "pending_transactions": []
+    }
+   ],
+   "leader_receipt": [
+    {
+     "mode": "leader",
+     "vote": null,
+     "result": "AAk=",
+     "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+     "gas_used": 0,
+     "eq_outputs": {},
+     "node_config": {
+      "address": "0x29300188B54F5BFEE91542595611603b4B201008",
+      "primary_model": {
+       "model": "policy:prd-sonnet",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "openai/gpt-5.4",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "execution_stats": {
+      "call_counts": {
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1979.305971539,
+      "host_loop_enter_wait_ms": 5,
+      "host_time_per_method_ms": {
+       "STORAGE_READ": 5
+      },
+      "host_total_handling_time_ms": 5,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 3
+      },
+      "host_first_method_received_s": 1979.306103621,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 1010,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+     "pending_transactions": []
+    },
+    {
+     "mode": "validator",
+     "vote": "agree",
+     "result": "AAk=",
+     "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+     "gas_used": 0,
+     "node_config": {
+      "address": "0x29300188B54F5BFEE91542595611603b4B201008",
+      "primary_model": {
+       "model": "policy:prd-sonnet",
+       "provider": "llm-router"
+      },
+      "secondary_model": {
+       "model": "openai/gpt-5.4",
+       "provider": "openrouter"
+      }
+     },
+     "genvm_result": {
+      "stderr": "",
+      "stdout": "",
+      "raw_error": null,
+      "error_code": null,
+      "error_description": null
+     },
+     "execution_stats": {
+      "call_counts": {
+       "STORAGE_READ": 17,
+       "NOTIFY_FINISHED": 1
+      },
+      "host_first_method": "STORAGE_READ",
+      "delete_genvm_status": 200,
+      "host_loop_entered_s": 1980.671160987,
+      "host_loop_enter_wait_ms": 13,
+      "host_time_per_method_ms": {
+       "STORAGE_READ": 16
+      },
+      "host_total_handling_time_ms": 16,
+      "manager_run_attempt_success": {
+       "attempt": 0,
+       "duration_ms": 10
+      },
+      "host_first_method_received_s": 1980.67137256,
+      "host_accept_to_first_method_ms": 0
+     },
+     "nondet_disagree": null,
+     "processing_time": 1231,
+     "execution_result": "SUCCESS",
+     "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+     "pending_transactions": []
+    }
+   ]
+  },
+  "gaslimit": 6,
+  "nonce": 6,
+  "r": null,
+  "s": null,
+  "v": null,
+  "created_at": "2026-11-09T13:31:50.848402+00:00",
+  "leader_only": false,
+  "execution_mode": "NORMAL",
+  "origin_address": "0xFBFeA7Eeeb4C2c9F63c6bd7A92CEC21d08B83f34",
+  "triggered_by": null,
+  "triggered_on": null,
+  "triggered_transactions": [],
+  "appealed": false,
+  "timestamp_awaiting_finalization": 1794231316,
+  "appeal_failed": 0,
+  "appeal_undetermined": false,
+  "consensus_history": {
+   "consensus_results": [
+    {
+     "monitoring": {
+      "PENDING": 1794231313.967638,
+      "ACCEPTED": 1794231316.9236574,
+      "PROPOSING": 1794231314.010862,
+      "REVEALING": 1794231316.8777995,
+      "COMMITTING": 1794231315.4450133,
+      "PROPOSING.LEADER.RUN_END": 1794231315.384913,
+      "PROPOSING.LEADER.RUN_START": 1794231314.1611462,
+      "PROPOSING.LEADER.EXEC_START": 1794231314.131346,
+      "PROPOSING.VALIDATORS_SELECTED": 1794231314.0768075,
+      "COMMITTING.VALIDATORS_PREPARED": 1794231315.4590616,
+      "COMMITTING.VALIDATOR_0.RUN_END": 1794231316.7863245,
+      "COMMITTING.VALIDATOR_1.RUN_END": 1794231316.8045084,
+      "COMMITTING.VALIDATOR_4.RUN_END": 1794231316.766051,
+      "PROPOSING.TRANSACTION_EXECUTED": 1794231315.3981361,
+      "COMMITTING.VALIDATOR_0.RUN_START": 1794231315.5124805,
+      "COMMITTING.VALIDATOR_1.RUN_START": 1794231315.5543084,
+      "COMMITTING.VALIDATOR_2.RUN_START": 1794231315.6002069,
+      "COMMITTING.VALIDATOR_3.RUN_START": 1794231315.6436055,
+      "COMMITTING.VALIDATOR_4.RUN_START": 1794231315.6869483,
+      "PROPOSING.LEADER.DECODE_COMPLETE": 1794231314.2014742,
+      "PROPOSING.LEADER.RECEIPT_CREATED": 1794231315.3909137,
+      "COMMITTING.VALIDATOR_0.EXEC_START": 1794231315.5064385,
+      "COMMITTING.VALIDATOR_1.EXEC_START": 1794231315.5483525,
+      "COMMITTING.VALIDATOR_2.EXEC_START": 1794231315.5939865,
+      "COMMITTING.VALIDATOR_3.EXEC_START": 1794231315.637306,
+      "COMMITTING.VALIDATOR_4.EXEC_START": 1794231315.6805499,
+      "COMMITTING.VALIDATORS_EXECUTION_END": 1794231316.8332825,
+      "PROPOSING.LEADER.EXECUTION_FINISHED": 1794231315.3784158,
+      "COMMITTING.VALIDATOR_0_END.attempt_0": 1794231316.8223474,
+      "COMMITTING.VALIDATOR_1_END.attempt_0": 1794231316.8274798,
+      "COMMITTING.VALIDATOR_4_END.attempt_0": 1794231316.81606,
+      "COMMITTING.VALIDATORS_EXECUTION_START": 1794231315.4655333,
+      "COMMITTING.VALIDATION_RESULTS_GATHERED": 1794231316.8386114,
+      "COMMITTING.VALIDATOR_0.DECODE_COMPLETE": 1794231315.5182068,
+      "COMMITTING.VALIDATOR_0.RECEIPT_CREATED": 1794231316.7919674,
+      "COMMITTING.VALIDATOR_0_START.attempt_0": 1794231315.4726248,
+      "COMMITTING.VALIDATOR_1.DECODE_COMPLETE": 1794231315.5609345,
+      "COMMITTING.VALIDATOR_1.RECEIPT_CREATED": 1794231316.8095484,
+      "COMMITTING.VALIDATOR_1_START.attempt_0": 1794231315.4792852,
+      "COMMITTING.VALIDATOR_2.DECODE_COMPLETE": 1794231315.6062481,
+      "COMMITTING.VALIDATOR_2_START.attempt_0": 1794231315.4878705,
+      "COMMITTING.VALIDATOR_3.DECODE_COMPLETE": 1794231315.6494446,
+      "COMMITTING.VALIDATOR_3_START.attempt_0": 1794231315.4943295,
+      "COMMITTING.VALIDATOR_4.DECODE_COMPLETE": 1794231315.693246,
+      "COMMITTING.VALIDATOR_4.RECEIPT_CREATED": 1794231316.7721975,
+      "COMMITTING.VALIDATOR_4_START.attempt_0": 1794231315.5004084,
+      "PROPOSING.LEADER.GENVM_EXECUTION_START": 1794231314.3310645,
+      "PROPOSING.LEADER.SNAPSHOT_CREATION_END": 1794231314.3011806,
+      "PROPOSING.LEADER_NODE_CREATED.attempt_0": 1794231314.1012816,
+      "PROPOSING.LEADER.GENVM_PREPARATION_START": 1794231314.2310305,
+      "PROPOSING.LEADER.SNAPSHOT_CREATION_START": 1794231314.2612927,
+      "COMMITTING.VALIDATOR_0.EXECUTION_FINISHED": 1794231316.7803226,
+      "COMMITTING.VALIDATOR_1.EXECUTION_FINISHED": 1794231316.7990892,
+      "COMMITTING.VALIDATOR_4.EXECUTION_FINISHED": 1794231316.7585483,
+      "COMMITTING.VALIDATOR_0.GENVM_EXECUTION_START": 1794231315.5418947,
+      "COMMITTING.VALIDATOR_0.SNAPSHOT_CREATION_END": 1794231315.5358598,
+      "COMMITTING.VALIDATOR_1.GENVM_EXECUTION_START": 1794231315.5866432,
+      "COMMITTING.VALIDATOR_1.SNAPSHOT_CREATION_END": 1794231315.580377,
+      "COMMITTING.VALIDATOR_2.GENVM_EXECUTION_START": 1794231315.6307406,
+      "COMMITTING.VALIDATOR_2.SNAPSHOT_CREATION_END": 1794231315.6246495,
+      "COMMITTING.VALIDATOR_3.GENVM_EXECUTION_START": 1794231315.6739023,
+      "COMMITTING.VALIDATOR_3.SNAPSHOT_CREATION_END": 1794231315.6678364,
+      "COMMITTING.VALIDATOR_4.GENVM_EXECUTION_START": 1794231315.7188818,
+      "COMMITTING.VALIDATOR_4.SNAPSHOT_CREATION_END": 1794231315.7127447,
+      "COMMITTING.VALIDATOR_0.GENVM_PREPARATION_START": 1794231315.523866,
+      "COMMITTING.VALIDATOR_0.SNAPSHOT_CREATION_START": 1794231315.5299866,
+      "COMMITTING.VALIDATOR_1.GENVM_PREPARATION_START": 1794231315.5672274,
+      "COMMITTING.VALIDATOR_1.SNAPSHOT_CREATION_START": 1794231315.5737445,
+      "COMMITTING.VALIDATOR_2.GENVM_PREPARATION_START": 1794231315.6129935,
+      "COMMITTING.VALIDATOR_2.SNAPSHOT_CREATION_START": 1794231315.618883,
+      "COMMITTING.VALIDATOR_3.GENVM_PREPARATION_START": 1794231315.655104,
+      "COMMITTING.VALIDATOR_3.SNAPSHOT_CREATION_START": 1794231315.661754,
+      "COMMITTING.VALIDATOR_4.GENVM_PREPARATION_START": 1794231315.6999094,
+      "COMMITTING.VALIDATOR_4.SNAPSHOT_CREATION_START": 1794231315.7065418
+     },
+     "leader_result": [
+      {
+       "mode": "leader",
+       "vote": null,
+       "result": "AAk=",
+       "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+       "gas_used": 0,
+       "eq_outputs": {},
+       "node_config": {
+        "address": "0x29300188B54F5BFEE91542595611603b4B201008",
+        "primary_model": {
+         "model": "policy:prd-sonnet",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "openai/gpt-5.4",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "call_counts": {
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1979.305971539,
+        "host_loop_enter_wait_ms": 5,
+        "host_time_per_method_ms": {
+         "STORAGE_READ": 5
+        },
+        "host_total_handling_time_ms": 5,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 3
+        },
+        "host_first_method_received_s": 1979.306103621,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 1010,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "agree",
+       "result": "AAk=",
+       "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0x29300188B54F5BFEE91542595611603b4B201008",
+        "primary_model": {
+         "model": "policy:prd-sonnet",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "openai/gpt-5.4",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "call_counts": {
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1980.671160987,
+        "host_loop_enter_wait_ms": 13,
+        "host_time_per_method_ms": {
+         "STORAGE_READ": 16
+        },
+        "host_total_handling_time_ms": 16,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 10
+        },
+        "host_first_method_received_s": 1980.67137256,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 1231,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+       "pending_transactions": []
+      }
+     ],
+     "status_changes": [
+      "PENDING",
+      "PROPOSING",
+      "COMMITTING",
+      "REVEALING",
+      "ACCEPTED"
+     ],
+     "consensus_round": "Accepted",
+     "validator_results": [
+      {
+       "mode": "validator",
+       "vote": "agree",
+       "result": "AAk=",
+       "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0xe1626534791FC675ED813Cc2C89C427866526113",
+        "primary_model": {
+         "model": "policy:prd-mistral",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "anthropic/claude-sonnet-4.6",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "call_counts": {
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1980.670402595,
+        "host_loop_enter_wait_ms": 11,
+        "host_time_per_method_ms": {
+         "STORAGE_READ": 9
+        },
+        "host_total_handling_time_ms": 9,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 9
+        },
+        "host_first_method_received_s": 1980.670655469,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 1205,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "idle",
+       "result": "AmlkbGU=",
+       "calldata": "",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0x2C93031BCCd12836A67f81a249e68abAFEaac2E5"
+       },
+       "genvm_result": {
+        "stderr": "Validator execution cancelled after quorum",
+        "stdout": "",
+        "raw_error": {
+         "fatal": false,
+         "causes": [
+          "VALIDATOR_QUORUM_REACHED"
+         ]
+        },
+        "error_code": "CONSENSUS_VALIDATOR_QUORUM_REACHED"
+       },
+       "contract_state": {},
+       "execution_stats": null,
+       "nondet_disagree": null,
+       "processing_time": 0,
+       "execution_result": "ERROR",
+       "contract_state_hash": null,
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "idle",
+       "result": "AmlkbGU=",
+       "calldata": "",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0x37CD8552B86b2B662eCfb69C4A1253dBE41EB4C1"
+       },
+       "genvm_result": {
+        "stderr": "Validator execution cancelled after quorum",
+        "stdout": "",
+        "raw_error": {
+         "fatal": false,
+         "causes": [
+          "VALIDATOR_QUORUM_REACHED"
+         ]
+        },
+        "error_code": "CONSENSUS_VALIDATOR_QUORUM_REACHED"
+       },
+       "contract_state": {},
+       "execution_stats": null,
+       "nondet_disagree": null,
+       "processing_time": 0,
+       "execution_result": "ERROR",
+       "contract_state_hash": null,
+       "pending_transactions": []
+      },
+      {
+       "mode": "validator",
+       "vote": "agree",
+       "result": "AAk=",
+       "calldata": "FgRhcmdzJURnZW5sYXllcswFSSB3aWxsIGtlZXAgdGhlIEdlbkxheWVyIGRvY3VtZW50YXRpb24gc2l0ZSBvbmxpbmUgd2l0aCBhIHBhZ2UgYWJvdXQgT3B0aW1pc3RpYyBEZW1vY3JhY3n0BWh0dHBzOi8vZG9jcy5nZW5sYXllci5jb20vdW5kZXJzdGFuZC1nZW5sYXllci1wcm90b2NvbC9vcHRpbWlzdGljLWRlbW9jcmFjeS1ob3ctZ2VubGF5ZXItd29ya3NUMjAyNi0xMi0zMQZtZXRob2RkbWFrZV9wcm9taXNl",
+       "gas_used": 0,
+       "node_config": {
+        "address": "0xc675c2B7E1F066B7c1D2fe54EF7B76C91CdFa5F4",
+        "primary_model": {
+         "model": "policy:prd-deepseek",
+         "provider": "llm-router"
+        },
+        "secondary_model": {
+         "model": "anthropic/claude-sonnet-4.6",
+         "provider": "openrouter"
+        }
+       },
+       "genvm_result": {
+        "stderr": "",
+        "stdout": "",
+        "raw_error": null,
+        "error_code": null,
+        "error_description": null
+       },
+       "contract_state": {},
+       "execution_stats": {
+        "call_counts": {
+         "STORAGE_READ": 17,
+         "NOTIFY_FINISHED": 1
+        },
+        "host_first_method": "STORAGE_READ",
+        "delete_genvm_status": 200,
+        "host_loop_entered_s": 1980.669104926,
+        "host_loop_enter_wait_ms": 8,
+        "host_time_per_method_ms": {
+         "STORAGE_READ": 9
+        },
+        "host_total_handling_time_ms": 9,
+        "manager_run_attempt_success": {
+         "attempt": 0,
+         "duration_ms": 6
+        },
+        "host_first_method_received_s": 1980.669266709,
+        "host_accept_to_first_method_ms": 0
+       },
+       "nondet_disagree": null,
+       "processing_time": 1032,
+       "execution_result": "SUCCESS",
+       "contract_state_hash": "42e81d7a1d6b0e8b65724013f3f03292a15e7b08d03ae72759917a8d76bbb467",
+       "pending_transactions": []
+      }
+     ]
+    }
+   ],
+   "current_monitoring": {
+    "FINALIZED": 1794231421.800614,
+    "COMMITTING.VALIDATOR_2.RUN_END": 1794231317.6058671,
+    "COMMITTING.VALIDATOR_3.RUN_END": 1794231317.5846055,
+    "COMMITTING.VALIDATOR_2.RECEIPT_CREATED": 1794231317.6110258,
+    "COMMITTING.VALIDATOR_3.RECEIPT_CREATED": 1794231317.5907543,
+    "COMMITTING.VALIDATOR_2.EXECUTION_FINISHED": 1794231317.6002083,
+    "COMMITTING.VALIDATOR_3.EXECUTION_FINISHED": 1794231317.577843
+   },
+   "current_status_changes": [
+    "FINALIZED"
+   ]
+  },
+  "timestamp_appeal": null,
+  "appeal_processing_time": 0,
+  "config_rotation_rounds": 3,
+  "num_of_initial_validators": 5,
+  "last_vote_timestamp": "1794231316",
+  "rotation_count": 0,
+  "appeal_leader_timeout": false,
+  "leader_timeout_validators": [],
+  "appeal_validators_timeout": false,
+  "sim_config": {
+   "signed_rollup_transaction": "0xf9022906808307a12094b7278a61aa25c888815afc32ad3cc52ff24fe57580b901c427241a99000000000000000000000000fbfea7eeeb4c2c9f63c6bd7a92cec21d08b83f34000000000000000000000000c5d807ee4dbda3678eb1a1082203550fc14492620000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000eff8edb8ea160461726773254467656e6c61796572cc05492077696c6c206b656570207468652047656e4c6179657220646f63756d656e746174696f6e2073697465206f6e6c696e652077697468206120706167652061626f7574204f7074696d69737469632044656d6f6372616379f40568747470733a2f2f646f63732e67656e6c617965722e636f6d2f756e6465727374616e642d67656e6c617965722d70726f746f636f6c2f6f7074696d69737469632d64656d6f63726163792d686f772d67656e6c617965722d776f726b7354323032362d31322d3331066d6574686f64646d616b655f70726f6d6973650000000000000000000000000000000000008301e482a08c578a6151b1a5c6e866c876fce233d78976b45500617cb807f2c773fa8f34e6a0589ea05076c02c21e8a3a1fe6b29f8e3e96a2ac3639efc4e32fbbb75227e2c9d"
+  },
+  "value_credited": false,
+  "current_timestamp": "1794235616",
+  "sender": "0xFBFeA7Eeeb4C2c9F63c6bd7A92CEC21d08B83f34",
+  "recipient": "0xC5d807ee4dbdA3678EB1a1082203550Fc1449262",
+  "tx_slot": "0",
+  "created_timestamp": "1794231110",
+  "random_seed": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "tx_id": "0x825672fb33ef55e1e0e97ee29601d7f54b4bcc5c3e15872219881b161636255d",
+  "read_state_block_range": {
+   "activation_block": "0",
+   "processing_block": "0",
+   "proposal_block": "0"
+  },
+  "activator": "0x29300188B54F5BFEE91542595611603b4B201008",
+  "last_leader": "0x29300188B54F5BFEE91542595611603b4B201008",
+  "result_name": "MAJORITY_AGREE",
+  "tx_data": "f8edb8ea160461726773254467656e6c61796572cc05492077696c6c206b656570207468652047656e4c6179657220646f63756d656e746174696f6e2073697465206f6e6c696e652077697468206120706167652061626f7574204f7074696d69737469632044656d6f6372616379f40568747470733a2f2f646f63732e67656e6c617965722e636f6d2f756e6465727374616e642d67656e6c617965722d70726f746f636f6c2f6f7074696d69737469632d64656d6f63726163792d686f772d67656e6c617965722d776f726b7354323032362d31322d3331066d6574686f64646d616b655f70726f6d69736500",
+  "tx_execution_hash": "0x6b56fdab1c4906b124dd8a0e9e405f066cdd3fbd9c35806469482ac082dd2dfb",
+  "eq_blocks_outputs": "0xcdc6c28000c0c080c5c480c28000",
+  "messages": [],
+  "queue_type": "0",
+  "queue_position": "0",
+  "num_of_rounds": "1",
+  "last_round": {
+   "round": "0",
+   "leader_index": "0",
+   "votes_committed": "5",
+   "votes_revealed": "5",
+   "appeal_bond": "0",
+   "rotations_left": "3",
+   "result": 6,
+   "round_validators": [
+    "0x29300188B54F5BFEE91542595611603b4B201008",
+    "0xe1626534791FC675ED813Cc2C89C427866526113",
+    "0x2C93031BCCd12836A67f81a249e68abAFEaac2E5",
+    "0x37CD8552B86b2B662eCfb69C4A1253dBE41EB4C1",
+    "0xc675c2B7E1F066B7c1D2fe54EF7B76C91CdFa5F4"
+   ],
+   "validator_votes_hash": [
+    "0xc7e07a9b697394a3bc63f5094b6fe2eee8341f42c4867665e5882bc933eae965",
+    "0x2e822892fea9fd029ac4efd7f2e32443607351584553f6baa6e7fc21f3565408",
+    "0xee2cc01218628a63766b402e63b54fb464fffc23289a9bf802bd0c3b174795e5",
+    "0x4acc3078135fb13a02c75eff3450979dc170d8a80c1d4fd4aa537062f88232a4",
+    "0x60676865238547511fdd0d650c5e063c640fbf89e3a7547474307b5d2d7f045e"
+   ],
+   "validator_votes": [
+    1,
+    1,
+    5,
+    5,
+    1
+   ],
+   "validator_votes_name": [
+    "AGREE",
+    "AGREE",
+    "IDLE",
+    "IDLE",
+    "AGREE"
+   ]
+  }
+ },
+ "id": 1
+}
