@@ -453,7 +453,7 @@ The full list with the reasons is section 6 of `docs/relay-design.md`.
   emoji in a claim with one outbound request (the Free plan allows 50 subrequests per request); a
   card that fails with emoji is drawn again without them.
 - Old generations: after a redeploy of the contract, the feed, the sitemap and the owner's queue
-  show only items of the current generation. Items of the generation before keep their pages for
+  show items of the current generation first, then the listed items of the generation before it, marked "Archive" (never in the sitemap; an old check or promise that was made again on the current contracts is left out). Items of the generation before keep their pages for
   whoever holds a link, served noindex. `/api/stats` still counts them.
 - Anonymous callers get 30 contract reads a minute per IP from GenLayer's hosted Studio. The
   Worker stays under that with three budgets per isolate (cache misses 10, ingests 8, the cron 10).

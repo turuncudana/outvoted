@@ -84,6 +84,7 @@ export const UI = {
   "found.people_n": "{n} people asked",
   "found.open": "See the answer",
   "found.edit": "Check something else",
+  "feed.archive": "Archive",
   "found.fresh": "Check again with today's evidence",
 
   // second panel

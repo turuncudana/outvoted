@@ -120,12 +120,12 @@ async function redeployed() {
   return w;
 }
 
-test("the feed and the sitemap list only the current generation", async () => {
+test("the sitemap lists only the current generation; the feed adds the one before it as archive, without repeats", async () => {
   const w = await seeded();
   assert.deepEqual(await feedIds(w, "v"), [2, 1]);
   assert.deepEqual(await feedIds(w, "p"), [1]);
   const r = await redeployed();
-  assert.deepEqual(await feedIds(r, "v"), [1000]);
+  assert.deepEqual(await feedIds(r, "v"), [1000, 2], "the old check of the same claim steps aside, the other old one follows the new");
   assert.deepEqual(await feedIds(r, "p"), [1000], "the old promise is not listed next to its new copy");
   const xml = await (await call(r, "/sitemap.xml")).text();
   assert.match(xml, /\/v\/1000</);
@@ -133,7 +133,8 @@ test("the feed and the sitemap list only the current generation", async () => {
   assert.doesNotMatch(xml, /\/(v|p)\/[12]</);
   // paging still binds its parameters in order
   const page = (await getJson(r, "/api/feed?kind=v&before=1000&limit=5")).body;
-  assert.deepEqual(page, { items: [], next: null });
+  assert.deepEqual(page.items.map((i) => i.id), [2]);
+  assert.equal(page.next, null);
 });
 
 test("a page of an older generation stays reachable by its link and is served noindex; a current one is indexable", async () => {

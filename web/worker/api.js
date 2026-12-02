@@ -304,6 +304,18 @@ const NOT_REPORTED = `NOT (${REPORTED_SQL("i.kind", "i.id")})`;
 // do not count as reported. The same rule in JavaScript: publiclyListed() in web/shared/listing.js.
 // No bound parameter.
 const FEED_FILTER = `${NOT_HIDDEN} AND ${LIVE_GEN} AND (i.reviewed = 1 OR (i.reviewed = 0 AND i.listed = 1 AND ${NOT_REPORTED}))`;
+// The home lists (feed only, never the sitemap) also show the generation right before the current
+// one on the same network, under the current items and marked as archive by the site: its
+// contract may have left the chain, but the mirrored results are real and keep their dates. An
+// archived check steps aside when the current generation holds a check of the same post or claim,
+// an archived promise when it holds a promise with the same words.
+const PREV_GEN =
+  "i.gen = (SELECT g2.gen FROM generations g2 WHERE g2.last_id IS NOT NULL AND g2.network = (SELECT g3.network FROM generations g3 WHERE g3.last_id IS NULL LIMIT 1) ORDER BY g2.first_id DESC LIMIT 1)";
+const LISTING_RULE_SQL = `(i.reviewed = 1 OR (i.reviewed = 0 AND i.listed = 1 AND ${NOT_REPORTED}))`;
+const RECHECKED_LIVE =
+  `EXISTS (SELECT 1 FROM items n WHERE n.kind = i.kind AND ${LIVE_GEN.replace(/\bi\./g, "n.")} AND ${NOT_HIDDEN.replace(/\bi\./g, "n.")} ` +
+  `AND ((i.claim_key IS NOT NULL AND i.claim_key != '' AND n.claim_key = i.claim_key) OR (i.post_id IS NOT NULL AND i.post_id != '' AND n.post_id = i.post_id) OR (i.kind = 'p' AND json_extract(n.data, '$.text') = json_extract(i.data, '$.text'))))`;
+const ARCHIVE_FILTER = `${NOT_HIDDEN} AND ${PREV_GEN} AND ${LISTING_RULE_SQL} AND NOT ${RECHECKED_LIVE}`;
 const SELECT_ROWS = `SELECT ${ROW_COLS.split(", ").map((c) => `i.${c}`).join(", ")} FROM items i`;
 // A second opinion is a new check that names the one before it (prev_id in the contract's data).
 // Every check keeps its page, but the public lists show a post or claim once: a check that has a
@@ -326,6 +338,9 @@ const SUPERSEDED_IDS =
   `UNION SELECT ${prevOf("i")} FROM items i JOIN older o ON i.id = o.id WHERE i.kind = 'v' AND ${prevOf("i")} > 0 AND ${LIVE_GEN}` +
   `) SELECT id FROM older`;
 const NEWEST_OF_CHAIN = `(i.kind != 'v' OR i.id NOT IN (${SUPERSEDED_IDS}))`;
+// The same walk inside the archived generation.
+const ARCHIVE_SUPERSEDED = SUPERSEDED_IDS.split(LIVE_GEN).join(PREV_GEN).split(LIVE_GEN.replace(/\bi\./g, "n.")).join(PREV_GEN.replace(/\bi\./g, "n."));
+const ARCHIVE_NEWEST = `(i.kind != 'v' OR i.id NOT IN (${ARCHIVE_SUPERSEDED}))`;
 
 // The newest listed check further up this one's chain (0 when there is none): its page is then the
 // one the public lists show. The same walk as SUPERSEDED_IDS in the other direction: from this
@@ -363,7 +378,7 @@ async function feed(app) {
   const hit = await fromCache(app, key);
   if (hit) return hit;
   const { results } = await app.db
-    .prepare(`${SELECT_ROWS} WHERE i.kind = ? AND i.id < ? AND ${FEED_FILTER} AND ${NEWEST_OF_CHAIN} ORDER BY i.id DESC, i.gen DESC LIMIT ?`)
+    .prepare(`${SELECT_ROWS} WHERE i.kind = ? AND i.id < ? AND ((${FEED_FILTER} AND ${NEWEST_OF_CHAIN}) OR (${ARCHIVE_FILTER} AND ${ARCHIVE_NEWEST})) ORDER BY i.id DESC, i.gen DESC LIMIT ?`)
     .bind(kind, before || Number.MAX_SAFE_INTEGER, limit + 1)
     .all();
   const items = results.slice(0, limit).map((r) => buildItem(app, r, ctx.gens.find((g) => g.gen === r.gen), ctx.gone));

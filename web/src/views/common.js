@@ -20,11 +20,13 @@ export function feedItem(item, L) {
   if (kind === "v") {
     const meta = [fmtDate(item.created_at)];
     if (Number(item.requests) > 1) meta.push(L.plural("found.people", Number(item.requests)));
+    if (item.archived === true) meta.push(L("feed.archive"));
     return `<a class="item" href="/v/${esc(item.id)}">${tag(item.verdict)}<span class="txt"><span class="t">${esc(clip(item.claim, 160))}</span><span class="m">${esc(meta.filter(Boolean).join(" · "))}</span></span></a>`;
   }
   const meta = [];
   if (item.handle_verified && item.handle) meta.push(`@${item.handle}`);
   meta.push(item.status === "OPEN" ? countdown(item.deadline) : fmtDate(item.settled_at || item.created_at));
+  if (item.archived === true) meta.push(L("feed.archive"));
   return `<a class="item" href="/p/${esc(item.id)}">${tag(item.status)}<span class="txt"><span class="t">${esc(clip(item.text, 160))}</span><span class="m">${esc(meta.filter(Boolean).join(" · "))}</span></span></a>`;
 }
 

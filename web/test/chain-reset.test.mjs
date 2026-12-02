@@ -292,7 +292,7 @@ test("a retired generation whose contracts left the chain: its items render from
   sql(w, "UPDATE items SET reviewed = 1"); // approved, so the listing rule is not what is tested
   resetState();
   const feed = (await getJson(w, "/api/feed")).body.items;
-  assert.deepEqual(feed.map((i) => i.gen), ["b2"], "the lists show the current generation only");
+  assert.deepEqual(feed.map((i) => [i.gen, i.archived === true]), [["b2", false], ["b1", true]], "the current generation first, the one before it after it and marked as archive");
   // New writes go to the new contracts only.
   const sent = await post(w, claimBody(7));
   assert.equal(sent.status, 200);
