@@ -122,6 +122,8 @@ const ARG_NAMES = {
   settle_promise: ["promise_id", "extra_urls"],
 };
 
+const X_POST_LINK = /^https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:i\/web|i|[a-z0-9_]{1,15})\/status\/(\d{1,20})(?:[/?#]\S*)?$/i;
+
 // Type and size only; the contract stays the judge of content. Returns { ok: true, args } with
 // freshly built values (nothing of the request object is passed on), or { ok: false, name }.
 export function validateArgs(method, args, firstId = 1) {
@@ -470,6 +472,12 @@ export async function relayRequest(app, body) {
   const checked = validateArgs(method, body.args, app.live.first_id);
   if (!checked.ok) return refuse(400, "bad_args", { message: `The argument ${checked.name} is not valid.` });
   const args = checked.args;
+  // 4b. The contract's own link rule for a post (X_POST_RE in contracts/outvoted.py). A refusal the
+  // contract makes before its validators run leaves no readable reason on a node network, so a
+  // link it would refuse is answered here, in its words, before a fee is paid.
+  if ((method === "check_post" && !X_POST_LINK.test(args[0].trim())) || (method === "verify_handle" && !X_POST_LINK.test(args[1].trim()))) {
+    return refuse(400, "bad_args", { message: "Paste a link to an X post, like x.com/name/status/123." });
+  }
   // 5. the pause switch
   const ctx = await app.context();
   if (writesPaused(app.env, ctx.settings)) return refuse(503, "paused");

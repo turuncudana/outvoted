@@ -155,6 +155,18 @@ test("bad_method: only the five write methods, never a view, a deploy, a transfe
 
 // ------------------------------------------------------------------ step 4: bad_args
 
+test("check_post: a link the contract's own rule refuses is answered before anything is opened or paid", async () => {
+  const w = relayWorld();
+  for (const url of ["https://x.com/jack/status/99999999999999999999999", "https://example.com/status/20", "http://x.com/jack/status/20", "x.com/jack/status/20"]) {
+    const { status, body } = await post(w, { method: "check_post", args: [url, [], false] });
+    assert.equal(status, 400, url);
+    assert.equal(body.error, "bad_args", url);
+    assert.match(body.message, /link to an X post/);
+  }
+  assert.equal(w.relay.sends.length, 0);
+  assert.equal(w.relay.opened.length, 0);
+});
+
 test("bad_args: types and sizes per method; the message names the argument", async () => {
   const w = relayWorld();
   const long = (n) => "a".repeat(n);
