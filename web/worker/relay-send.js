@@ -1,21 +1,29 @@
 // The only Worker module that holds the relay key and the only one that loads genlayer-js-v2
-// (genlayer-js 2.0.0-rc.3, the SDK that can write to a network with fees). relay.js loads it with
+// (genlayer-js 2.2.0, the SDK that can write to a network with fees). relay.js loads it with
 // import() on first use and hands it the key; nothing else ever sees the key or the account.
+//
+// Where it sends. On Testnet Bradbury the GenLayer node (the table's rpc, where everything is
+// read) refuses eth_sendRawTransaction, so the SDK client talks to the network's send RPC
+// (rpc_send in web/shared/networks.js, the chain RPC): nonce, fee policy, gas estimate, the signed
+// transaction and its EVM receipt are all eth_* calls there. The SDK's client carries the
+// addresses of the consensus contracts it writes to; GenLayer redeploys those, so the SDK version
+// is pinned (web/package.json) and the deploy preflight checks it against the network.
 //
 // What it can do is fixed here: read the relay's balance, and call one of the five Outvoted write
 // methods with a value of zero. There is no export that signs a message, a raw transaction, a
 // transfer or a deploy, and the account object never leaves this module.
 //
-// openRelay({ key, network, rpcUrl, units }) -> {
+// openRelay({ key, network, rpcUrl, sendUrl, units }) -> {
 //   address,                                  // checksummed, derived from the key
 //   balance(): Promise<bigint>,               // eth_getBalance(address, "latest"), wei
 //   send({ contract, method, args }): Promise<{ hash, fee_wei }>
 // }
 // Errors: RelaySendError with kind "funds" | "nonce" | "rejected" | "network" and a short message.
 // `before` is true when the error came before anything could have been broadcast (the fee
-// estimate). A "network" error without it leaves open whether the transaction went out.
+// estimate, or the SDK's own refusal to send a transaction whose gas estimate reverts). A
+// "network" error without it leaves open whether the transaction went out.
 
-import { NETWORKS, networkName } from "../shared/networks.js";
+import { NETWORKS, networkName, sendRpc } from "../shared/networks.js";
 import { WRITE_METHODS } from "../shared/relay.js";
 
 export class RelaySendError extends Error {
@@ -50,15 +58,23 @@ async function loadSdk() {
 
 const toUnits = (x) => (x !== undefined && x !== null && /^\d+$/.test(String(x).trim()) ? BigInt(String(x).trim()) : null);
 
+// genlayer-js 2.1 and later estimate the gas first and throw "<operation> would revert: <reason>"
+// instead of broadcasting a transaction the consensus contract would refuse (a fee deposit below
+// the network's floor, too few validators...). Nothing was signed then. Its other refusal before
+// signing: "fees are required on this chain".
+const refusedBeforeSigning = (e) => /would revert|fees are required on this chain/i.test(String(e?.message || ""));
+
 // sdk and fetchFn are for tests only (an SDK double and a fake RPC).
-export async function openRelay({ key, network, rpcUrl, units = {}, sdk = null, fetchFn = null } = {}) {
+// rpcUrl: the endpoint the Worker reads from, when it is not the table's (local testing only);
+// such an override then takes the sends as well. sendUrl names the send endpoint outright.
+export async function openRelay({ key, network, rpcUrl, sendUrl, units = {}, sdk = null, fetchFn = null } = {}) {
   if (!KEY_RE.test(String(key || ""))) throw new RelaySendError("rejected", "the relay key is not a private key");
   const profile = NETWORKS[networkName(network)];
   if (!profile || !profile.fees) throw new RelaySendError("rejected", "this network needs no relay");
   const lib = sdk || (await loadSdk());
   const chain = lib.chains[profile.sdk_chain];
   if (!chain) throw new RelaySendError("rejected", `the SDK has no chain for ${profile.name}`);
-  const endpoint = rpcUrl || profile.rpc;
+  const endpoint = sendUrl || (rpcUrl && rpcUrl !== profile.rpc ? rpcUrl : sendRpc(profile));
   const account = lib.createAccount(key);
   const client = lib.createClient({ chain, endpoint, account });
   const address = account.address;
@@ -110,7 +126,7 @@ export async function openRelay({ key, network, rpcUrl, units = {}, sdk = null, 
       return { hash: String(hash).toLowerCase(), fee_wei: BigInt(fees.feeValue).toString() };
     } catch (e) {
       if (e instanceof RelaySendError) throw e;
-      throw new RelaySendError(sendErrorKind(e), short(e));
+      throw new RelaySendError(sendErrorKind(e), short(e), refusedBeforeSigning(e));
     }
   }
 

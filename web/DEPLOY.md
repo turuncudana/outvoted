@@ -206,9 +206,24 @@ Worker sends their requests and pays (the relay). The design is `docs/relay-desi
 ### The SDKs
 
 Two versions are installed side by side and nothing has to be swapped: `genlayer-js` (1.1.8) for
-studionet and the browser, and `genlayer-js-v2` (the npm alias of `genlayer-js@2.0.0-rc.3`) for
+studionet and the browser, and `genlayer-js-v2` (the npm alias of `genlayer-js@2.2.0`) for
 everything that writes to Bradbury: the Worker's relay, `scripts/deploy.mjs` and `scripts/call.mjs`.
 The scripts pick by network. The browser bundle never holds the 2.x SDK (`npm test` checks it).
+
+The 2.x version is pinned exactly, and it matters which one: the SDK carries the addresses of the
+testnet's consensus contracts, and GenLayer redeploys those on the same chain (2.0.0-rc.3 wrote to
+"Phase 2", which the network left on 24 November 2026; 2.1.0 and later write to "Phase 3"). A
+write sent with the wrong version is accepted by the chain and never processed. The preflight
+below compares the SDK's address with what the network's AddressManager names and refuses on a
+mismatch. To move to a newer SDK: `npm install --save-exact genlayer-js-v2@npm:genlayer-js@<version>`
+in `web/`, then `npm test` and the preflight.
+
+### Two endpoints
+
+Since Phase 3 Bradbury has two: the GenLayer node (`rpc` in `web/shared/networks.js`, every read,
+`gen_*` methods) and the chain RPC (`rpc_send`, where a signed transaction goes; the node refuses
+`eth_sendRawTransaction`). The scripts and the relay pick the right one by themselves. The page's
+`connect-src` names only the node: a browser never sends on Bradbury.
 
 ### Deploy the pair
 
@@ -220,31 +235,98 @@ PYTHONUTF8=1 .venv/Scripts/python -W ignore contracts/build_split.py
 PYTHONUTF8=1 .venv/Scripts/python -W ignore contracts/build_split.py --check
 ```
 
-Then, from `web/` (replace `b1` with the next free generation name):
+Then, from `web/` (replace `b5` with the next free generation name, and give a first id above the
+one of the generation it replaces: b4 started at 300001, so b5 starts at 400001):
 
 ```bash
-node scripts/deploy.mjs --network bradbury --gen b1 --dry-run     # prints the plan, sends nothing
-node scripts/deploy.mjs --network bradbury --gen b1 --preflight   # read-only checks, sends nothing
-node scripts/deploy.mjs --network bradbury --gen b1               # deploys both, writes config.js
+node scripts/deploy.mjs --network bradbury --gen b5 --start-id 400001 --dry-run     # prints the plan, sends nothing
+node scripts/deploy.mjs --network bradbury --gen b5 --start-id 400001 --preflight   # read-only checks, sends nothing
+node scripts/deploy.mjs --network bradbury --gen b5 --start-id 400001               # deploys both, writes config.js
 ```
+
+The preflight signs nothing and sends nothing. It checks the chain id and block 0 of both
+endpoints, that the SDK writes to the consensus contract the network's AddressManager names, that
+the network's GenVM loads each built file, a simulated deploy of each file in the network's GenVM,
+the fee deposit and gas the real deploy needs, and the deployer's balance. A real deploy runs the
+same checks first and sends only when all of them pass.
 
 The run deploys `contracts/build/checks.py`, then `contracts/build/promises.py`, both with the same
 first id, and writes `config.js` with `CONTRACT` (checks), `CONTRACT_PROMISES` (promises) and
 `DEPLOYER` (the deployer's public address). It refuses to send when a built file is missing, above
-38,875 bytes, older than `contracts/outvoted.py`, or when `build_split.py --check` fails. If the
-second deploy fails, the script prints the command that finishes the pair without deploying the
-first half again (`--checks 0x...` or `--promises 0x...` with the same `--start-id`).
+38,875 bytes, older than `contracts/outvoted.py`, or when `build_split.py --check` fails. On Phase 3
+each deploy carries a deposit of 0.004 GEN (nearly all refunded) and under 0.001 GEN of gas.
+
+When a deploy does not succeed, for whatever reason (decided without success, the SDK's "would
+revert" refusal, an RPC error, a wait that timed out), the script ends with the same closing lines:
+whether a transaction was sent, what is known about it, whether it is safe to run again, and the
+full command that finishes the pair without deploying the first half again (`--checks 0x...` or
+`--promises 0x...` with the same `--gen` and `--start-id`). `config.js` is written only when both
+contracts exist. Read those lines before running anything again:
+
+- "Nothing was sent" or "It is safe to run again": run the command it prints.
+- "Do NOT run the deploy again yet": a transaction left and its outcome is not known. Look at it
+  with the command it prints (`node scripts/tx.mjs 0x<GenLayer id>`, or `node scripts/tx.mjs --evm
+  0x<EVM hash>` when only the chain's hash is known). `FINISHED_WITH_RETURN` means the contract
+  exists and its `recipient` is the address to pass with `--checks` or `--promises`.
+
+Every real run also appends what it does, as it does it, to
+`research/deploys/<network>-<gen>.jsonl` (git-ignored, no key in it): the deployer's nonce before
+each deploy, the EVM hash at the moment of the broadcast, the GenLayer transaction id, each new
+address and how a failure ended. The next run reads it and refuses to deploy a half that is already
+deployed, or whose last attempt may still land; `--ignore-record` overrides that once you know.
 
 Afterwards: `node scripts/call.mjs proof_domain` must print `4221:<the promises address in lower
 case>`. If the chain id differs, set the Worker variable `PROOF_CHAIN_ID` to the number it prints.
 `node scripts/call.mjs stats` reads both contracts and prints one merged object.
+
+Then `npm test` and `npm run deploy:site`. Switching the site to the new generation is that config
+change and nothing else: the Worker closes the old generation at its last id, keeps serving its
+items from the mirror, and lists, looks up and writes only on the new one.
+
+### When the network is redeployed under the site
+
+GenLayer can replace Bradbury's contracts on the same chain (it did on 24 November 2026;
+`docs/testnet.md` has the record). The node then answers `contract not found` for our contracts.
+What the site does by itself, within one cron run (2 minutes):
+
+- `/api/health` answers 503 with `"reason": "contract_missing"` (a network that only fails to
+  answer is `"stats_stale"`), and `/api/config` carries `"contract_missing": true`;
+- the pages show "GenLayer's test network is being upgraded, so new requests are paused" and the
+  forms are disabled; `POST /api/relay` answers 503 `maintenance` and pays nothing;
+- every mirrored item keeps its page, card and vote tally; the cron asks the chain once per run
+  and logs `{"contract_missing":[...]}` once.
+
+What the owner does: read the newest section of `docs/testnet.md`, check GenLayer's networks page
+(`https://docs.genlayer.com/developers/networks`) for new endpoints, addresses and the contract
+header, update `web/shared/networks.js` and the SDK pin if they moved, run the preflight for the
+next generation name, deploy the site as it is (`npm test`, `npm run deploy:site`: this puts the
+honest banner up and closes the relay with whatever Worker was live before), deploy the pair, then
+deploy the site again with the new `config.js`.
+
+Items of the retired generation stay readable from the mirror for good. Once the generation is
+marked gone they are served with `archived: true` and link the chain explorer's page of their
+contract instead of a transaction page the GenLayer explorer no longer has. Three things mark it:
+
+- the cron, when the current generation's contract is not found (it then marks every generation of
+  that network);
+- the cron's look at closed generations of the current network: at most two `stats` reads a run,
+  newest generation first, each generation once a day. This is what marks the old generations when
+  the pair was deployed before any Worker that knows `contract not found` ran with the old config
+  (with only the first rule they would never be marked: every old id is mirrored, so no visitor
+  read reaches the chain). With four old generations it takes two cron runs, about four minutes;
+- a visitor's read of an old id that is not in the mirror.
+
+So either order of "site" and "pair" ends in the same state. After the last site deploy, check an
+old item (`/api/v/<an old id>` must carry `"archived": true` within a few minutes).
 
 ### The relay key
 
 1. Make a fresh key for the relay. Never the deployer's key: the Worker refuses to relay when the
    key's address equals `DEPLOYER` in `config.js`. Never a key that holds anything of value.
 2. Fund its address from the faucet (`https://testnet-faucet.genlayer.foundation`). Only the owner
-   can do this. Each request locks about 0.1 GEN while it runs and costs about 0.02 GEN.
+   can do this. On Phase 2 each request locked about 0.1 GEN while it ran and cost about 0.02 GEN;
+   on Phase 3 the SDK's default deposit is 0.004 GEN (the real cost of a check there is not
+   measured yet).
 3. Store it as a Worker secret: `npx wrangler secret put RELAY_KEY --env production`. It is never
    written to a file in this folder. For local development the owner fills the `RELAY_KEY=` line in
    `.dev.vars` (see `.dev.vars.example`).
@@ -281,6 +363,7 @@ What visitors see when the relay takes no requests:
 
 | State | Banner |
 |---|---|
+| the chain no longer knows the contract (`contract_missing`) | GenLayer's test network is being upgraded, so new requests are paused |
 | `pause on`, or `RELAY_KEY` missing | New requests are paused, or switched off |
 | balance under `RELAY_MIN_BALANCE_GEN` | New requests are paused until the balance is topped up |
 | `RELAY_DAILY_CAP` reached | Today's free requests are used up, open again after midnight UTC |
@@ -351,8 +434,11 @@ Everything in this section was built and tested against doubles on 12 November 2
 transaction was sent and nothing was deployed. The first live run has to show:
 
 - that a relayed send works at all: no real send was made through the relay;
-- that genlayer-js 2.0.0-rc.3 (a release candidate) runs inside a Cloudflare Worker. It bundles,
-  but it has never run there; a send is many subrequests, so use Workers Paid;
+- that genlayer-js 2.x runs inside a Cloudflare Worker (2.0.0-rc.3 did, from 18 to 24 November
+  2026; 2.2.0 bundles for a Worker but has not sent from one yet); a send is many subrequests, so
+  use Workers Paid;
+- that a relayed check fits the Phase 3 default fee budget (100 leader and 200 validator time
+  units). If checks fail as out of budget, set `RELAY_LEADER_UNITS` and `RELAY_VALIDATOR_UNITS`;
 - the chain id GenVM reports (`proof_domain`). If it is not 4221, set `PROOF_CHAIN_ID`;
 - how fast the contract's own signature check is in the real GenVM (15 ms natively);
 - that a new item is found after acceptance (`find_claim`, `find_post`, `get_promises`);

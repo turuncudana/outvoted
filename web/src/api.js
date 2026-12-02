@@ -139,6 +139,9 @@ export function normalizeConfig(raw = {}, origin = "") {
     // What a maker proof must name (src/relay.js), or null where promises are signed as transactions.
     proof: r.proof?.contract ? { chain_id: Number(r.proof.chain_id), contract: String(r.proof.contract).toLowerCase() } : null,
     gen: r.gen || "",
+    // The chain answers "contract not found" for this generation's contract (the Worker's cron
+    // noticed): new requests are off and the "being upgraded" banner shows (src/relay.js).
+    contract_missing: yes(r.contract_missing),
     mention_genlayer: yes(r.mention_genlayer),
     show_model_setup: yes(r.show_model_setup),
     writes_paused: yes(r.writes_paused),

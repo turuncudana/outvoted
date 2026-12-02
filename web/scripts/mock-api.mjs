@@ -64,7 +64,7 @@ const ORIGIN = `http://localhost:${PORT}`;
 // "Verify on GenLayer" read follow a redeploy; the items themselves are fixtures.
 const LIVE = await import("../config.js").catch(() => ({}));
 const CONTRACT = LIVE.CONTRACT || "0x0000000000000000000000000000000000000000";
-const EXPLORER = RELAY ? "https://explorer-bradbury.genlayer.com" : "https://explorer-studio.genlayer.com";
+const EXPLORER = RELAY ? "https://scan.bradbury.genlayer.com" : "https://explorer-studio.genlayer.com";
 // The second contract of a pair (promises); the same address where config.js names one contract.
 const CONTRACT_PROMISES = LIVE.CONTRACT_PROMISES || (RELAY ? "0x8DA927F27DB06371C078b4ABa32DCB33cA3e437a" : CONTRACT);
 const GEN = LIVE.GEN || "s1";

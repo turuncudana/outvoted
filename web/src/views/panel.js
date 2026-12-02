@@ -81,14 +81,21 @@ export function renderPanel(item, ctx) {
   // The transaction whose votes are shown: a promise's latest settle, else the creating one. The
   // Worker's explorer_url is the creating transaction, or the contract when that is not known
   // yet, so it is only a fallback, and only when it is a transaction link.
+  // archived: the item's contract is no longer part of the network (GenLayer redeployed its test
+  // network), so the GenLayer explorer does not know its transactions. The Worker then sends the
+  // one link that still shows something, the contract's address on the chain explorer.
+  const archived = item?.archived === true;
   const txHash = item?.kind === "p" ? item?.settle_tx_hash || item?.tx_hash : item?.tx_hash;
   const fallback = /\/tx\/0x[0-9a-f]{64}$/i.test(String(item?.explorer_url || "")) ? item.explorer_url : "";
-  const txUrl = txHash && config?.explorer ? `${config.explorer}/tx/${txHash}` : fallback;
+  const txUrl = archived ? "" : txHash && config?.explorer ? `${config.explorer}/tx/${txHash}` : fallback;
   const links = [];
   if (txUrl) links.push(`<a href="${safeUrl(txUrl)}" target="_blank" rel="noopener">${esc(L("view_tx"))}</a>`);
+  if (archived && /\/address\/0x[0-9a-f]{40}$/i.test(String(item?.explorer_url || ""))) {
+    links.push(`<a href="${safeUrl(item.explorer_url)}" target="_blank" rel="noopener">${esc(L("panel.contract"))}</a>`);
+  }
   // A promise lives on the promises contract where the product is two contracts.
   const contract = (item?.kind === "p" && config?.contracts?.promises) || config?.contract;
-  if (contract && config?.explorer && sameGen(item, config)) {
+  if (!archived && contract && config?.explorer && sameGen(item, config)) {
     links.push(`<a href="${safeUrl(`${config.explorer}/address/${contract}`)}" target="_blank" rel="noopener">${esc(L("panel.contract"))}</a>`);
   }
   const linksHtml = links.length ? `<p class="panel-links">${links.join(" · ")}</p>` : "";

@@ -9,7 +9,7 @@ import { verifyCode } from "../shared/copy.js";
 import { normClaim } from "../shared/claim.js";
 import { contractsOf, parseProof } from "../shared/relay.js";
 import { APPROVED, LISTING_RULE, listing } from "../shared/listing.js";
-import { ACCEPTED_LIKE, CREATING, FAILED, METHODS, classifyTx, isMissing, isPair, isTimeoutStatus, toHex } from "./chain.js";
+import { ACCEPTED_LIKE, CREATING, FAILED, METHODS, classifyTx, isContractGone, isMissing, isPair, isTimeoutStatus, toHex } from "./chain.js";
 import { REPORTED_SQL, bumpDrev } from "./moderation.js";
 
 // The product is English only: every claim, summary and reasoning is written in English, whatever
@@ -86,6 +86,61 @@ export function liveGeneration(config = {}, env = {}) {
 // The contract that holds a kind of item ("v" checks, "p" promises) in a generation: the promises
 // contract of a pair for promises, else the generation's one address.
 export const contractOf = (gen, kind) => (kind === "p" && gen?.address_p ? gen.address_p : gen?.address);
+
+// ------------------------------------------------------------------ generations that left the chain
+//
+// A testnet can redeploy its consensus contracts on the same chain (Testnet Bradbury did on
+// 24 November 2026, docs/testnet.md). The node then answers "contract not found" for every
+// contract of the deployment before: nothing can be read from it again, and nothing will ever
+// change in it. Such a generation is "gone". Its items stay exactly as the mirror holds them
+// (pages, cards, vote tallies), and the Worker stops asking the chain about them:
+//   - the cron does not finalize, tally or page them (runCron), and a provisional row becomes
+//     final by age;
+//   - an id of such a generation that is not mirrored is a 404, not "the network is busy";
+//   - an item links the chain explorer's page of its contract (which still exists there) and not
+//     the GenLayer explorer's transaction page (which no longer knows the transaction).
+// When it is the CURRENT generation that is gone, the site says so: /api/config and /api/health
+// carry contract_missing, the relay takes no requests ("maintenance") and the pages show the
+// "network is being upgraded" banner, until web/config.js names a new generation.
+//
+// The names live in one settings row, {"<gen>": "<when it was first seen gone>"}, which
+// loadContext reads with the other settings: no extra round trip, no schema change.
+export const GONE_KEY = "contracts_gone";
+export const goneOf = (settings) => {
+  const v = parseJson(settings?.[GONE_KEY], {});
+  return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+};
+// Closed generations are asked too, by the cron (runCron step 1b): the owner may switch config.js to
+// a new generation before any cron run of this Worker saw the old one missing, and then nothing
+// else would ever ask (every id of the old generation is mirrored, so no visitor read reaches the
+// chain). One settings row holds when each closed generation is due again, {"<gen>": "<when>"}:
+// a day after its contract answered, an hour after a read that failed for another reason.
+export const PROBE_KEY = "gone_probe";
+export const PROBE_EVERY_MS = 24 * 3600e3;
+export const PROBE_RETRY_MS = 3600e3;
+export const isGone = (ctx, gen) => !!gen && Object.hasOwn(ctx?.gone || {}, typeof gen === "string" ? gen : gen.gen);
+
+// Writes the row when it changes: `add` are generation names seen gone now, `remove` ones that
+// answer again. Updates ctx.gone in place and bumps drev (cached items carry their links).
+export async function setGone(app, ctx, { add = [], remove = [] } = {}) {
+  const next = { ...(ctx.gone || {}) };
+  const added = add.filter((g) => g && !Object.hasOwn(next, g));
+  const removed = remove.filter((g) => Object.hasOwn(next, g));
+  if (!added.length && !removed.length) return false;
+  for (const g of added) next[g] = nowIso();
+  for (const g of removed) delete next[g];
+  await app.db.batch([
+    app.db
+      .prepare("INSERT INTO settings (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET value = ?2, updated_at = ?3")
+      .bind(GONE_KEY, JSON.stringify(next), nowIso()),
+    bumpDrev(app.db),
+  ]);
+  ctx.gone = next;
+  // One line when it happens, not one per run.
+  if (added.length) app.log?.(JSON.stringify({ contract_missing: added }));
+  if (removed.length) app.log?.(JSON.stringify({ contract_back: removed }));
+  return true;
+}
 
 const GEN_COLS = "gen, network, address, address_p, first_id, last_id, stats, stats_at";
 
@@ -173,7 +228,7 @@ export const ROW_COLS =
 // generations, and optionally the hidden entry and the mirrored row for (kind, id).
 export async function loadContext(db, live, probe = null, log = null) {
   const stmts = [
-    db.prepare("SELECT key, value FROM settings WHERE key IN ('rev', 'drev', 'writes_paused', 'relay_state')"),
+    db.prepare(`SELECT key, value FROM settings WHERE key IN ('rev', 'drev', 'writes_paused', 'relay_state', '${GONE_KEY}', '${PROBE_KEY}')`),
     db.prepare(`SELECT ${GEN_COLS} FROM generations`),
   ];
   if (probe) {
@@ -199,6 +254,7 @@ export async function loadContext(db, live, probe = null, log = null) {
     drev: Number(settings.drev) || 1,
     gens,
     live: live?.address ? gens.find((g) => g.gen === live.gen) || null : null,
+    gone: goneOf(settings),
   };
   if (probe) {
     ctx.gen = genForId(ctx, probe.id);
@@ -443,7 +499,11 @@ const NEVER_SERVED = ["post_text", "author", "query", "text_hash"];
 
 // Item as served by the API, the boot JSON and the feed (docs/v2-spec.md section 3). A post's
 // link is always the handle-free https://x.com/i/status/<id>.
-export function toItem(row, { gen, showSetup = false, explorer }) {
+// archived: the item's generation is gone from the chain (see "generations that left the chain").
+// Its link is then `archive`, the chain explorer's page of the contract (or nothing where the
+// network has no such explorer), and the item says archived: true so the site builds no
+// transaction link of its own.
+export function toItem(row, { gen, showSetup = false, explorer, archived = false, archive = "" }) {
   const data = parseJson(row.data, {}) || {};
   for (const k of NEVER_SERVED) delete data[k];
   if (row.kind === "v" && /^\d{1,25}$/.test(String(data.post_id || ""))) data.post_url = `https://x.com/i/status/${data.post_id}`;
@@ -458,8 +518,11 @@ export function toItem(row, { gen, showSetup = false, explorer }) {
     provisional: !!row.provisional,
     requests: Math.max(1, Number(row.requests) || 1),
     reviewed: Number(row.reviewed) === APPROVED, // the owner approved it for the public lists
-    explorer_url: tx ? `${explorer}/tx/${tx}` : `${explorer}/address/${contractOf(gen, row.kind) || ""}`,
+    explorer_url: archived
+      ? (archive ? `${archive}/address/${contractOf(gen, row.kind) || ""}` : "")
+      : tx ? `${explorer}/tx/${tx}` : `${explorer}/address/${contractOf(gen, row.kind) || ""}`,
   };
+  if (archived) item.archived = true;
   if (row.kind === "v") item.lang = ITEM_LANG; // also for rows mirrored before the product was English only
   if (row.kind === "p") item.verify_code = verifyCode(item);
   return item;
@@ -523,7 +586,9 @@ async function answerKnown(app, known) {
   const row = await getRow(db, known.gen, known.kind, known.id);
   if (!row) return null;
   let status = known.status;
-  if (status !== "FINALIZED" && !(Date.now() - Date.parse(known.checked_at) < 15000)) {
+  // A generation that left the chain: its transactions are not known there any more.
+  const gone = isGone(await app.context(), known.gen);
+  if (!gone && status !== "FINALIZED" && !(Date.now() - Date.parse(known.checked_at) < 15000)) {
     try {
       status = (await chain.getTxStatus(known.hash)) || status;
     } catch {
@@ -758,7 +823,12 @@ export const MISSING_MEMO_MS = 60000;
 // One contract read per (generation, kind, id) at a time, remembered briefly, so a burst of
 // requests for a fresh item costs at most one gen_call. Results: { ok, dict } |
 // { ok: false, missing } | { ok: false, error }. A hit is upserted through waitUntil.
+// A generation that left the chain is not asked: { ok: false, missing: true, gone: true }. The
+// first read that finds its contract gone marks it (a closed generation nobody had asked since).
 export async function liveRead(app, gen, kind, id) {
+  const GONE = { ok: false, missing: true, gone: true, error: "gone" };
+  const ctx = typeof app.context === "function" ? await app.context() : null;
+  if (isGone(ctx, gen)) return GONE;
   const key = `${gen.gen}/${kind}/${id}`;
   const hit = recent.get(key);
   if (hit && hit.until > Date.now()) return hit.value;
@@ -769,6 +839,10 @@ export async function liveRead(app, gen, kind, id) {
       if (!dict || typeof dict !== "object" || Number(dict.id) !== id) return { ok: false, missing: false, error: "bad_answer" };
       return { ok: true, dict };
     } catch (e) {
+      if (isContractGone(e)) {
+        if (ctx) await setGone(app, ctx, { add: [gen.gen] }).catch(() => {});
+        return GONE;
+      }
       return { ok: false, missing: isMissing(e), error: e?.kind || "error" };
     }
   })();
@@ -810,12 +884,13 @@ export function mergeStats(checks, promises, stored = null, firstId = null) {
   return out;
 }
 
-// One stats() call (two for a pair of contracts, merged into one object); pages get_checks /
+// One stats() call (two for a pair of contracts, merged into one object); asks closed generations
+// of the same network whether their contract is still on the chain (step 1b); pages get_checks /
 // get_promises 20 at a time for ids missing in D1; refreshes stale open promises; re-reads
 // provisional rows until FINALIZED; finds the creating (and settling) transactions of rows that
 // have none through the explorer API; on a node RPC, ingests relayed transactions nobody followed.
 export async function runCron(app, limits = {}) {
-  const { pages = 5, finals = 3, lookups = 3, relays = 3, juries = 2 } = limits;
+  const { pages = 5, finals = 3, lookups = 3, relays = 3, juries = 2, probes = 2 } = limits;
   const { db, chain } = app;
   const report = { gen: null, stats: null, upserted: 0, finalized: 0, backfilled: 0, tallied: 0, relayed: 0, reads: 0, errors: [] };
   const ctx = await app.context();
@@ -827,6 +902,12 @@ export async function runCron(app, limits = {}) {
   report.gen = gen.gen;
   const budget = { pages, finals, lookups };
   const note = (where, e) => report.errors.push(`${where}: ${String(e?.message || e).slice(0, 200)}`);
+  // The current generation's contract is not on the chain (see "generations that left the
+  // chain"). While that is so, each run asks once (the stats read of the checks contract, which
+  // is also how a contract that answers again is noticed) and does nothing else on the chain. It
+  // is reported as contract_missing, not as an error on every run.
+  const wasGone = isGone(ctx, gen);
+  let missing = false;
 
   // 1. stats
   if (isPair(gen)) {
@@ -838,12 +919,13 @@ export async function runCron(app, limits = {}) {
         report.reads++;
         return s && typeof s === "object" && !Array.isArray(s) ? s : null;
       } catch (e) {
-        note(where, e);
+        if (isContractGone(e)) missing = true;
+        else note(where, e);
         return null;
       }
     };
     const checks = await half(gen.address, "stats");
-    const promises = await half(gen.address_p, "stats promises");
+    const promises = missing ? null : await half(gen.address_p, "stats promises");
     if (checks || promises) {
       const merged = mergeStats(checks, promises, parseJson(gen.stats), gen.first_id);
       gen.stats = JSON.stringify(merged);
@@ -865,12 +947,57 @@ export async function runCron(app, limits = {}) {
         report.stats = stats;
       }
     } catch (e) {
-      note("stats", e);
+      if (isContractGone(e)) missing = true;
+      else note("stats", e);
+    }
+  }
+  if (missing) {
+    // The node knows no contract at the current generation's address: the network's GenLayer
+    // deployment was replaced, so every generation mirrored from this network went with it.
+    report.contract_missing = true;
+    await setGone(app, ctx, { add: ctx.gens.filter((g) => g.network === gen.network).map((g) => g.gen) }).catch((e) => note("contract missing", e));
+  } else if (wasGone && report.stats) {
+    await setGone(app, ctx, { remove: [gen.gen] }).catch((e) => note("contract back", e));
+  }
+  // Nothing below asks the chain about the current generation while its contract is gone.
+  const liveGone = missing || isGone(ctx, gen);
+
+  // 1b. closed generations of the same network that nobody has marked: is their contract still
+  // there? At most `probes` reads a run, newest generation first, each generation once a day (see
+  // PROBE_KEY). Only while the current contract answers: when it does not, the step above has
+  // marked them all, and when the network is down nothing can be learned.
+  if (report.stats && !liveGone && probes > 0) {
+    const due = goneOf({ [GONE_KEY]: ctx.settings?.[PROBE_KEY] });
+    const closed = ctx.gens.filter((g) => g.gen !== gen.gen && g.last_id !== null && g.network === gen.network && g.address && !isGone(ctx, g));
+    const ask = closed.filter((g) => !(Date.parse(due[g.gen]) > Date.now())).sort((a, b) => b.first_id - a.first_id).slice(0, probes);
+    const found = [];
+    for (const g of ask) {
+      report.reads++;
+      try {
+        await chain.genCall(g.address, "stats", []);
+        due[g.gen] = new Date(Date.now() + PROBE_EVERY_MS).toISOString();
+      } catch (e) {
+        if (isContractGone(e)) found.push(g.gen);
+        else due[g.gen] = new Date(Date.now() + PROBE_RETRY_MS).toISOString();
+      }
+    }
+    if (found.length) await setGone(app, ctx, { add: found }).catch((e) => note("closed generations", e));
+    if (ask.length) {
+      // Keep only generations that can still be asked.
+      const keep = Object.fromEntries(closed.filter((g) => !isGone(ctx, g) && due[g.gen]).map((g) => [g.gen, due[g.gen]]));
+      try {
+        await db
+          .prepare("INSERT INTO settings (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET value = ?2, updated_at = ?3")
+          .bind(PROBE_KEY, JSON.stringify(keep), nowIso())
+          .run();
+      } catch (e) {
+        note("closed generations", e);
+      }
     }
   }
 
   // 2. ids missing in D1, newest first
-  if (report.stats) {
+  if (report.stats && !liveGone) {
     for (const kind of ["v", "p"]) {
       const latest = latestIds(gen)[kind];
       if (!latest || latest < gen.first_id) continue;
@@ -908,7 +1035,7 @@ export async function runCron(app, limits = {}) {
   }
 
   // 3. open promises whose mirror copy is older than 30 minutes (one page)
-  if (budget.pages > 0) {
+  if (budget.pages > 0 && !liveGone) {
     const stale = await db
       .prepare("SELECT MAX(id) AS id FROM items WHERE gen = ? AND kind = 'p' AND status = 'OPEN' AND COALESCE(checked_at, updated_at) < ?")
       .bind(gen.gen, minutesAgo(30))
@@ -959,8 +1086,9 @@ export async function runCron(app, limits = {}) {
         ]);
       } else await touch();
     };
-    if (!g || !h) {
-      // Unknown transaction (step 5 looks for it).
+    if (!g || !h || isGone(ctx, r.gen)) {
+      // Unknown transaction (step 5 looks for it), or a generation that left the chain: no answer
+      // will ever come, so the age rule decides and the chain is not asked.
       await finalByAge();
       continue;
     }
@@ -1000,7 +1128,7 @@ export async function runCron(app, limits = {}) {
   }
 
   // 5. rows without their transaction: search the explorer by exact time, confirm by decoding
-  const missingTx = (
+  const missingTx = liveGone ? [] : (
     await db
       .prepare(
         `SELECT ${ROW_COLS} FROM items WHERE gen = ? AND created_at IS NOT NULL
@@ -1051,7 +1179,7 @@ export async function runCron(app, limits = {}) {
   // settle transaction. Each row is asked at most once in six hours (tx_lookup_at), so a
   // transaction that never yields a tally costs one read then and no more this run. Provisional
   // rows are left to step 4, which reads the tally when it finalizes them.
-  if (juries > 0 && app.jury) {
+  if (juries > 0 && app.jury && !liveGone) {
     try {
       const untallied = (
         await db
@@ -1094,7 +1222,7 @@ export async function runCron(app, limits = {}) {
   // reason (the node does not list it, it is still pending, its item cannot be found, a read
   // failed), is marked (relay.error "backfill: ...") and goes to the back of the line, so it
   // cannot hold up the rest. Marked rows are tried again in turn: the least recently tried first.
-  if (chain.studio === false && relays > 0) {
+  if (chain.studio === false && relays > 0 && !liveGone) {
     try {
       const waiting = (
         await db

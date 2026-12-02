@@ -50,7 +50,8 @@ Paths below are relative to the project root (the folder that holds `docs/`, `co
 `research/exp/tests/direct/` (34 tests), then apply BN-03, BN-04, BN-08, BN-09 and the contract half of
 BN-17, including the four known bugs listed in `research/study/report.md` section 5.
 
-Header: `contracts/outvoted.py` is written for GenVM v0.3 (Testnet Bradbury): line 1 `# v0.3.0`, line 2
+Header: `contracts/outvoted.py` is written for GenVM v0.4 (Testnet Bradbury since its Phase 3; until
+2 December 2026 the header was the v0.3 one, same API): line 1 `# v0.4.0`, line 2
 its `# { "Depends": ... }` line, and the line after it must not be a comment. Studionet and the test
 tool run GenVM v0.2.16, so `tests/direct/twin.py` builds the v0.2.16 twin of the same source (header
 lines, import lines, base class and the name of the consensus call swapped, nothing else;
@@ -616,7 +617,7 @@ export const FIRST_ID = 1;
 `NETWORK` is the one network setting. `web/shared/networks.js` holds each network's chain id, RPC,
 explorer, whether it is a hosted Studio or a node RPC, whether writes cost GEN, the genlayer-js chain
 to sign with, the GenVM line it accepts and the calldata key that carries the method name (`"method"`
-on GenVM v0.2, `""` on v0.3). The deploy script, the helper scripts, the Worker and the site read it.
+on GenVM v0.2, `""` on v0.3 and v0.4). The deploy script, the helper scripts, the Worker and the site read it.
 `deploy.mjs` takes `--network`, a required new `--gen`, `--dry-run`, `--preflight` and `--contract`
 (README, Commands).
 

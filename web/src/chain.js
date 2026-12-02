@@ -158,6 +158,7 @@ export function prefetchWriter(config = BUILD_NETWORK) {
 // gone with the tab and the promise could never be managed. Checks need no identity and still work.
 // loader and relay are replaced in tests.
 export async function writeRequest(fn, args, config, { sign = false, loader = loadWriter, relay = relayWrite } = {}) {
+  if (config?.contract_missing) throw new AppError("maintenance", "contract_missing");
   if (config?.writes_paused) throw new AppError("paused");
   if (fn === "make_promise" && !canPersist()) throw new AppError("no_storage");
   if (config?.fees) {

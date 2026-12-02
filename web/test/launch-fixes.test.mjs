@@ -69,10 +69,10 @@ const CLEAN = { agreed: 3, disagreed: 1, not_needed: 1, timed_out: 0, errors: 0,
 
 test("1: the server page calls the link a transaction only when it is one", () => {
   const base = { kind: "v", id: 5, claim: "Sample claim.", verdict: "TRUE", summary: "True: sample.", reasoning: "Sample.", sources: [], created_at: AT, jury: null };
-  const contract = ssr.article({ ...base, explorer_url: `https://explorer-bradbury.genlayer.com/address/0x${"ab".repeat(20)}` });
+  const contract = ssr.article({ ...base, explorer_url: `https://scan.bradbury.genlayer.com/address/0x${"ab".repeat(20)}` });
   assert.match(contract, /<p class="ssr-explorer"><a href="[^"]+\/address\/0x[^"]+"[^>]*>See the contract on GenLayer&#39;s explorer<\/a><\/p>/);
   assert.ok(!contract.includes("See the transaction"));
-  const tx = ssr.article({ ...base, explorer_url: `https://explorer-bradbury.genlayer.com/tx/0x${"cd".repeat(32)}` });
+  const tx = ssr.article({ ...base, explorer_url: `https://scan.bradbury.genlayer.com/tx/0x${"cd".repeat(32)}` });
   assert.match(tx, /<p class="ssr-explorer"><a href="[^"]+\/tx\/0x[^"]+"[^>]*>See the transaction on GenLayer&#39;s explorer<\/a><\/p>/);
   assert.equal(ssr.isTxUrl(`https://x.test/tx/0x${"cd".repeat(32)}`), true);
   assert.equal(ssr.isTxUrl(`https://x.test/tx/0x${"cd".repeat(20)}`), false);
@@ -156,7 +156,7 @@ test("3: the promise page, the server page, the description tags and the share t
     proof_url: "https://example.org/status", deadline: "2026-12-31", status: "KEPT", reasoning: ONGOING_TEXT, evidence_urls: [],
     created_at: AT, settled_at: AT, jury: null, provisional: false, explorer_url: "",
   };
-  const config = normalizeConfig({ site_origin: "https://outvoted.example", explorer: "https://explorer-bradbury.genlayer.com", contract: `0x${"ab".repeat(20)}`, gen: "b4" }, "https://outvoted.example");
+  const config = normalizeConfig({ site_origin: "https://outvoted.example", explorer: "https://scan.bradbury.genlayer.com", contract: `0x${"ab".repeat(20)}`, gen: "b4" }, "https://outvoted.example");
   const page = renderPromise(p, { L, config, now: Date.parse("2026-11-20T12:00:00Z") }, { now: Date.parse("2026-11-20T12:00:00Z") });
   assert.ok(page.includes("the ongoing nature of this promise"), "the app's page");
   assert.ok(!/\bONGOING\b/.test(page));
@@ -346,7 +346,7 @@ test("5: four of five agreed and one timed out reads 4 of 5 everywhere the vote 
   assert.equal(shareBody(item).split("\n")[1], "→ True · 4 of 5 validators agreed on GenLayer");
   assert.equal(replyText(item), "Second opinion on this post: True (4 of 5 validators agreed on GenLayer).");
   // the result page: the band's tally with a pip for every seat, and the panel with its seat row
-  const config = normalizeConfig({ site_origin: "https://outvoted.example", explorer: "https://explorer-bradbury.genlayer.com", contract: `0x${"ab".repeat(20)}`, gen: "b4" }, "https://outvoted.example");
+  const config = normalizeConfig({ site_origin: "https://outvoted.example", explorer: "https://scan.bradbury.genlayer.com", contract: `0x${"ab".repeat(20)}`, gen: "b4" }, "https://outvoted.example");
   const page = renderCheck(item, { L, config, now: Date.parse("2026-11-20T12:00:00Z") });
   assert.ok(page.includes('<span class="tally-line">4 of 5 validators agreed</span>'));
   assert.ok(page.includes('<p class="vote-line">4 of 5 GenLayer validators agreed · 1 timed out</p>'));
@@ -403,7 +403,7 @@ test("5: the card draws the timed-out seat, and only cards of such a panel get a
 // ------------------------------------------------------------------ 6. the wait screen
 
 test("6: the wait screen promises no number of validators", () => {
-  const html = renderWait({ hash: `0x${"9e".repeat(32)}`, fn: "check_claim", explorer: "https://explorer-bradbury.genlayer.com", node: true }, { L });
+  const html = renderWait({ hash: `0x${"9e".repeat(32)}`, fn: "check_claim", explorer: "https://scan.bradbury.genlayer.com", node: true }, { L });
   assert.ok(html.includes("a panel of validators on GenLayer&#39;s test network checks every request."));
   // Nor does any other line of the wait screen (the "wait." and "stage." strings of web/src/copy.js).
   const lines = readFileSync(new URL("../src/copy.js", import.meta.url), "utf8").split("\n").filter((l) => /^\s*"(?:wait|stage)\.[\w.]+":/.test(l));

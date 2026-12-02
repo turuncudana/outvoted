@@ -1,6 +1,6 @@
 // What the Worker reads from a node network (Testnet Bradbury): the reason a request was refused,
 // "no such item" from a contract read, and the validators' vote. The fixtures are raw answers of
-// https://rpc-bradbury.genlayer.com recorded on 20 November 2026:
+// https://rpc.bradbury.genlayer.com recorded on 20 November 2026:
 //   bradbury-check.raw.json          gen_getTransactionReceipt of 0x7149679a..., a relayed check_claim
 //                                    that was accepted (votes 1,1,3,1,1)
 //   bradbury-refused.raw.json        gen_getTransactionReceipt of 0x11e275a6..., an opinion typed as a

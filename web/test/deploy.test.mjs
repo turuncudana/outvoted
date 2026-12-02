@@ -49,7 +49,7 @@ const unchanged = (before) => assert.deepEqual(snapshot(), before, "a config fil
 
 const A_CHECKS = "0x51F09F54aCc40Be4776Eeb2c93b5001757459ad2";
 const A_PROMISES = "0x8DA927F27DB06371C078b4ABa32DCB33cA3e437a";
-const V03 = '# v0.3.0\n# { "Depends": "py-genlayer:test" }\n';
+const V04 = '# v0.4.0\n# { "Depends": "py-genlayer:test" }\n';
 
 test("deploy --dry-run --network bradbury: the pair from contracts/build, one start id, both addresses and the deployer in config.js", () => {
   const before = snapshot();
@@ -184,20 +184,20 @@ test("a pair is refused when a built file is missing, too big for the network, o
   const { pairChecks, SOURCE_LIMIT, PAIR_FILES, BUILD_COMMAND } = await import("../scripts/net.mjs");
   const { NETWORKS } = await import("../shared/networks.js");
   const profile = NETWORKS.bradbury;
-  const part = (name, over = {}) => ({ part: name, file: PAIR_FILES[name], code: V03 + "x = 1\n", mtimeMs: 2000, ...over });
-  const check = (parts, sourceMtimeMs = 1000) => pairChecks({ profile, parts, sourceMtimeMs, sdk: "2.0.0-rc.3" });
+  const part = (name, over = {}) => ({ part: name, file: PAIR_FILES[name], code: V04 + "x = 1\n", mtimeMs: 2000, ...over });
+  const check = (parts, sourceMtimeMs = 1000) => pairChecks({ profile, parts, sourceMtimeMs, sdk: "2.2.0" });
   assert.equal(SOURCE_LIMIT, 38875);
   assert.match(BUILD_COMMAND, /contracts\/build_split\.py$/);
 
   assert.deepEqual(check([part("checks"), part("promises")]).problems, []);
   // Built exactly at the limit passes; one byte more does not.
-  const fill = (n) => V03 + "#".repeat(n - Buffer.byteLength(V03));
+  const fill = (n) => V04 + "#".repeat(n - Buffer.byteLength(V04));
   assert.deepEqual(check([part("checks", { code: fill(SOURCE_LIMIT) })]).problems, []);
   const big = check([part("checks", { code: fill(SOURCE_LIMIT + 1) }), part("promises")]).problems;
   assert.equal(big.length, 1);
   assert.match(big[0], /^contracts\/build\/checks\.py is 38876 bytes; Testnet Bradbury refuses a contract above 38875 bytes of source$/);
   // Bytes, not characters.
-  assert.match(check([part("promises", { code: V03 + "é".repeat(SOURCE_LIMIT / 2) })]).problems[0], /promises\.py is \d+ bytes/);
+  assert.match(check([part("promises", { code: V04 + "é".repeat(SOURCE_LIMIT / 2) })]).problems[0], /promises\.py is \d+ bytes/);
 
   const stale = check([part("checks"), part("promises", { mtimeMs: 500 })]).problems;
   assert.equal(stale.length, 1);
@@ -209,9 +209,9 @@ test("a pair is refused when a built file is missing, too big for the network, o
   assert.equal(missing.length, 1);
 
   const twin = check([part("checks", { code: '# v0.2.16\n# { "Depends": "py-genlayer:test" }\n' }), part("promises")]).problems;
-  assert.match(twin[0], /^contracts\/build\/checks\.py: the contract asks for GenVM v0\.2 but bradbury runs GenVM v0\.3/);
+  assert.match(twin[0], /^contracts\/build\/checks\.py: the contract asks for GenVM v0\.2 but bradbury runs GenVM v0\.4/);
   // A finding about the network itself is said once, not once per file.
-  const asimov = pairChecks({ profile: NETWORKS.asimov, parts: [part("checks"), part("promises")], sourceMtimeMs: 1000, sdk: "2.0.0-rc.3" });
+  const asimov = pairChecks({ profile: NETWORKS.asimov, parts: [part("checks"), part("promises")], sourceMtimeMs: 1000, sdk: "2.2.0" });
   assert.equal(asimov.problems.filter((p) => /not usable/.test(p)).length, 1);
   assert.equal(check([part("checks"), part("promises")]).warnings.filter((w) => /charges fees/.test(w)).length, 1);
 });
@@ -254,18 +254,21 @@ test("build_split.py --check gates a pair deploy: stale or too big is a refusal 
   };
   assert.ok(at("buildCheck({ root })") < at("deploy: refused, nothing was sent."));
   assert.ok(at("deploy: refused, nothing was sent.") < at('console.log("Preflight passed. Nothing was sent.")'));
-  assert.ok(at('console.log("Preflight passed. Nothing was sent.")') < at("p.address = await deployOne("));
+  // The record of earlier runs is read before the refusal point too (test/deploy-failure.test.mjs).
+  assert.ok(at("const why = recordVerdict(") < at("deploy: refused, nothing was sent."));
+  assert.ok(at('console.log("Preflight passed. Nothing was sent.")') < at("const result = await deployParts("));
+  assert.ok(at("const result = await deployParts(") < at("return await deployOne(client,"));
   assert.ok(at("if (opts.dryRun) {") < at("await sdk(profile)"), "a dry run ends before the SDK or the key is loaded");
   assert.equal(src.split("deployContract(").length - 1, 1, "one place sends a deploy");
 });
 
-test("the built pair on disk is what a Bradbury deploy would send: two GenVM v0.3 files under the size limit", async () => {
+test("the built pair on disk is what a Bradbury deploy would send: two GenVM v0.4 files under the size limit", async () => {
   const { readPart, SOURCE_LIMIT, headerFamily, PAIR_PARTS } = await import("../scripts/net.mjs");
   assert.deepEqual(PAIR_PARTS, ["checks", "promises"], "checks first, then promises");
   for (const name of PAIR_PARTS) {
     const p = readPart(name);
     assert.ok(p.code, `${p.file} exists`);
-    assert.equal(headerFamily(p.code), "v0.3", p.file);
+    assert.equal(headerFamily(p.code), "v0.4", p.file);
     assert.ok(p.bytes <= SOURCE_LIMIT, `${p.file} is ${p.bytes} bytes`);
   }
 });
@@ -368,26 +371,26 @@ test("with a Bradbury config: the next generation is b3, and a redeploy must sta
 test("the studionet hint builds the twin of the current source, not the frozen 1.3 copy (R-06)", () => {
   const r = run("--dry-run", "--gen", "s3x");
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /the contract asks for GenVM v0\.3 but studionet runs GenVM v0\.2/);
+  assert.match(r.stdout, /the contract asks for GenVM v0\.4 but studionet runs GenVM v0\.2/);
   assert.match(r.stdout, /tests\/direct\/twin\.py research\/outvoted-2\.0\/outvoted\.py/);
   assert.match(r.stdout, /--contract research\/outvoted-2\.0\/outvoted\.py/);
   assert.doesNotMatch(r.stdout, /for example research\/outvoted-1\.3/);
 });
 
-// R-05: the commands a reader is told to run are the ones that work after the GenVM v0.3 port.
-test("README, spec and testnet guide describe the v0.3 source, the twin and the deploy commands", () => {
+// R-05: the commands a reader is told to run are the ones that work for the GenVM v0.4 source.
+test("README, spec and testnet guide describe the v0.4 source, the twin and the deploy commands", () => {
   const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
   const readme = read("README.md");
-  assert.doesNotMatch(readme, /genvm-lint check contracts\/outvoted\.py/, "check cannot load the v0.3 SDK: run it on the twin");
+  assert.doesNotMatch(readme, /genvm-lint check contracts\/outvoted\.py/, "check cannot load the v0.4 SDK: run it on the twin");
   for (const said of [
     "genvm-lint lint contracts/outvoted.py", "tests/direct/twin.py", "npm run deploy:contract", "npm run deploy:site", "--network", "--preflight",
-    "docs/testnet.md", "web/DEPLOY.md", "Nothing has been deployed", "# v0.3.0", ".env.example",
+    "docs/testnet.md", "web/DEPLOY.md", "Nothing has been deployed", "# v0.4.0", ".env.example",
   ]) assert.ok(readme.includes(said), `README says ${said}`);
   assert.doesNotMatch(readme, /line 1 may be `# v0\.2\.16`/);
   const spec = read("docs/v2-spec.md");
   assert.doesNotMatch(spec, /Header: line 1 `# v0\.2\.16`/);
   assert.doesNotMatch(spec, /stored verbatim \(whitespace collapsed/);
-  for (const said of ["`promise_limit`", "`maker_only`", "# v0.3.0", "_typed", "One check an hour"]) assert.ok(spec.includes(said), `spec says ${said}`);
+  for (const said of ["`promise_limit`", "`maker_only`", "# v0.4.0", "_typed", "One check an hour"]) assert.ok(spec.includes(said), `spec says ${said}`);
   const testnet = read("docs/testnet.md");
   assert.doesNotMatch(testnet, /--contract research\/outvoted-1\.3/);
   assert.match(testnet, /tests\/direct\/twin\.py research\/outvoted-2\.0\/outvoted\.py/);

@@ -3,9 +3,9 @@
 // Prints the constructor and every method with its parameters, or FAIL with the network's reason.
 // The optional depends-hash swaps the py-genlayer hash in the Depends line before checking.
 // Without --rpc it asks studionet through genlayer-js. Only Studio networks have this method:
-// a testnet node (Bradbury) answers "method not found", so check a GenVM v0.3 contract against
-// --rpc https://studio-dev.genlayer.com/api, and use "deploy.mjs --network bradbury --preflight"
-// for the testnet itself.
+// a testnet node (Bradbury) answers "method not found". For the testnet itself use
+// "deploy.mjs --network bradbury --gen <new> --preflight": it asks the node's GenVM to load each
+// built file (gen_getContractSchema with the code) and simulates the deploy, without sending.
 import { readFileSync } from "node:fs";
 import { NETWORKS } from "../shared/networks.js";
 import { sdk } from "./net.mjs";

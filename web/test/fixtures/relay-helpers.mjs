@@ -107,7 +107,8 @@ export function fakeNode({ receipts = [], contracts = {} } = {}) {
       const fn = call[""];
       reads.push({ to: p.to, method: fn, args: call.args || [] });
       const state = contracts[p.to];
-      if (!state) return { error: { code: -32001, message: `contract ${p.to} not found` } };
+      // The node's words for an address it knows no contract at (recorded on Bradbury, 2 December 2026).
+      if (!state) return { error: { code: -32001, message: `contract not found at address ${p.to}`, data: "" } };
       if (state.down) return { error: { code: -32000, message: "node is busy" } };
       const out = view(state, fn, call.args || []);
       if (out && !Array.isArray(out) && out.error) {

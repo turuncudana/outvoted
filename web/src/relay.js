@@ -28,7 +28,12 @@ export const blockFor = (code) => (code === "maintenance" ? "maintenance" : RELA
 
 // The banner state a loaded config asks for, or "". Before /api/config has answered nothing is
 // known about the relay, so nothing is blocked yet.
+// contract_missing (the Worker found that the chain no longer knows the site's contract: GenLayer
+// redeployed the test network) comes first: it holds on every network, and its banner is the
+// honest one ("the network is being upgraded"). A relay closed for any other reason never shows
+// that banner.
 export function blockedByConfig(config) {
+  if (config?.contract_missing) return "maintenance";
   if (config?.writes_paused) return "paused";
   if (!config?.fees || !config.loaded || config.relay?.open) return "";
   return RELAY_BLOCK[config.relay?.reason] || "relay_off";

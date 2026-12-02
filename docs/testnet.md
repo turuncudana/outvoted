@@ -4,6 +4,159 @@ Status on 11 November 2026: Outvoted has been tested live on studionet only. No 
 ever been sent to a GenLayer testnet. This page says which testnet to use, what is ready, what is
 still missing, and the exact steps to get there.
 
+Newest first below. The state today is the first section; the older sections are the record of
+how the project got to Bradbury and describe the network as it was then (Phase 2).
+
+## Bradbury Phase 3, 2 December 2026: the network was redeployed under us
+
+What happened, in one paragraph. On 24 November 2026 GenLayer deployed a new set of consensus
+contracts for Testnet Bradbury ("Bradbury Phase 3", genlayer-consensus v0.6.0) on the same chain.
+Chain id (4221), block 0 and every GEN balance stayed. The public GenLayer node follows only the
+new deployment, so every intelligent contract deployed before it, ours included (generations b1 to
+b4), is unknown to the network: `gen_call` answers `contract not found at address 0x...`. The old
+RPC host `rpc-bradbury.genlayer.com` was switched off. The site's last successful chain read was
+28 November 2026 08:40 UTC; from then on it said "No answer from the network". There was no blog
+post or forum announcement; the change is documented only in GenLayer's docs repository, the
+`genlayer-networks` repository and the SDK release notes. Nothing of ours was migrated and nothing
+can be read from the old contracts through any public node. The mirror (D1) still holds every item.
+
+Everything below was checked with read-only calls on 2 December 2026. No transaction was sent.
+
+### What changed on the network
+
+| | Before (Phase 2, since 15 October) | Now (Phase 3, since 24 November) |
+|---|---|---|
+| Chain id, block 0, balances | 4221, `0x17d89764...df97e4` | the same: the chain was not reset |
+| GenLayer node RPC (reads, `gen_*`) | `https://rpc-bradbury.genlayer.com` | `https://rpc.bradbury.genlayer.com` |
+| Sending a transaction | the same host | `https://rpc.testnet-chain.genlayer.com` (the chain RPC, `eth_*` only). The node answers `method not found: eth_sendRawTransaction` |
+| Explorer | `https://explorer-bradbury.genlayer.com` | `https://scan.bradbury.genlayer.com` (the old host redirects there; it lists only Phase 3). Chain explorer: `https://scan.testnet-chain.genlayer.com` |
+| AddressManager | `0x3F71AE080BD6270A91dBcc7960d88797828538E0` | `0x0192C6C9482251790965B7136352B26234d81d79` |
+| ConsensusMain | `0x2E2766cbc3E5e61Ce93bBcdCBb3eAcB82082A019` | `0x0f4F0e05475723790E4a2ed0598370783C300926` |
+| SDK that writes to it | genlayer-js 2.0.0-rc.3 (and 2.0.0) | genlayer-js 2.1.0 and later (this project pins 2.2.0) |
+| GenVM | v0.3 | v0.4 (`v0.4.0-rc1` in the node's simulation log) |
+| Contract header | `# v0.3.0`, `py-genlayer:babwp9t37jw9g4j2bccgn14g6x7x9s1f7dsmh7emvz735pz4zxa0` | `# v0.4.0`, `py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0` |
+| Default fee deposit (SDK estimate) | 0.1 GEN | 0.004 GEN (100 leader and 200 validator time units, 3 rotations, 0.001 GEN execution budget per round) |
+| Our contracts | b4: checks `0xbA91...b8a0`, promises `0xCBda...1508` | not found. A new generation must be deployed |
+
+Things that did not change: the receipt of `gen_getTransactionReceipt [{txId}]` has the same keys,
+status numbers and vote bytes as the fixtures recorded on 20 November (one live receipt was run
+through `web/worker/chain.js` and `web/worker/jury.js`); every `gen_*` method takes one object
+parameter; contract reads carry the method name under the empty key; the faucet is the same.
+
+Why none of our checks saw it. A reset used to mean a new block 0, and the deploy preflight
+compared that. This time the chain stayed, and the old consensus contracts even kept their code
+(`eth_getCode` at the Phase 2 ConsensusMain is not empty), so "chain id matches, block 0 matches,
+the SDK's consensus contract has code" was all true for an SDK that wrote to a retired deployment.
+The one identity that moved is the AddressManager and what it names.
+
+Also on the same chain since 26 November: **Testnet Clarke** (AddressManager
+`0xA79dA7c238905fD0F10298cD579B0733ad1B1d0E`), which GenLayer's docs now call the testnet for
+contracts, with Bradbury as the "preview testnet for trying new protocol features". Clarke has no
+published GenLayer node RPC yet, so it cannot be used today. Expect Bradbury to be redeployed
+again: it has been twice in six weeks.
+
+### What was changed in this project
+
+- **SDK.** `genlayer-js-v2` is now `npm:genlayer-js@2.2.0` (exact). Its `testnetBradbury` preset
+  carries the Phase 3 addresses. No API the project uses changed. Two behaviours did: on a network
+  with fees a write without `fees` throws before signing (ours always passes them), and a write
+  whose gas estimate reverts throws `... would revert: <reason>` instead of being broadcast (the
+  relay now records that as "not sent"). `waitForTransactionReceipt` takes `waitUntil: "decided"`.
+  genlayer-js 1.1.8 stays for studionet.
+- **Two endpoints.** `web/shared/networks.js` has `rpc` (the node: every read) and `rpc_send` (the
+  chain RPC: the fee estimate, the gas estimate, the signed transaction and its receipt). The
+  scripts open a reader without an account and a sender with one (`net.mjs sdkClient`); the
+  Worker's relay sends through `rpc_send`. The browser never talks to the send RPC, so the page's
+  `connect-src` still names only the node.
+- **Contract header.** Lines 1 and 2 of `contracts/outvoted.py` are now `# v0.4.0` and the
+  `py-genlayer:kzybg95x...` runner. Nothing else in the contract changed: it defines no
+  `__receive__`, sends no value and deploys nothing, which are the places where GenVM v0.4 differs.
+  Why it was required: the node's `gen_getContractSchema` answers `VMError: invalid_contract runner
+  malformed` for both built files with the old runner hash, and every v0.3-header deploy sampled on
+  Phase 3 ended `FinishedWithError`. With the new two lines the node loads both files and returns
+  the expected methods (7 and 8), and a simulated deploy (`gen_call` with `type: "deploy"`) runs
+  the constructor with `start_id 400001` and answers success. The split build was rebuilt: checks
+  37,404 bytes, promises 23,403 bytes (the hash has the same length, so the sizes did not move).
+- **Size limit.** Not measured again. Contracts of 42,196 and 40,873 bytes were deployed on Phase
+  3 with the SDK's default deposit (explorer API, 27 and 30 November), so the limit is above what
+  Phase 2 took. `contracts/build_split.py` keeps the proven 38,875. The nearest match to our own
+  deploy: a 37,166 byte contract went in on 1 December as a legacy transaction with a gas limit of
+  twice the estimate (what genlayer-js 2.2.0 sends from a local key) and used 29.6 million gas.
+- **Preflight.** `node scripts/deploy.mjs --network bradbury --gen <new> --start-id <n> --preflight`
+  now also: checks the send RPC is the same chain; asks the AddressManager for `ConsensusMain`
+  and refuses when the SDK's address differs; asks the node's GenVM to load each built file;
+  simulates each deploy in the node's GenVM; and runs the SDK's real deploy path up to the
+  signature with an account that cannot sign, which yields the fee deposit and the gas estimate.
+  On 2 December it passed for generation `b5`, first id 400001: gas about 30.9 million units for
+  checks and 20.3 million for promises (about 0.0003 and 0.0002 GEN at 10,000,000 wei), deposit
+  0.004 GEN each, deployer balance 48.995 GEN.
+- **The site when its contract is gone.** The cron's stats read now recognises `contract not found`
+  for the current generation. It stores that (settings row `contracts_gone`), logs it once, and
+  from then on asks the chain once per run instead of failing every read. `/api/config` carries
+  `contract_missing: true` and a closed relay with reason `contract_missing`; `/api/health` answers
+  503 with `reason: "contract_missing"` (a network that merely does not answer is `stats_stale`);
+  `POST /api/relay` is refused with `maintenance`; the pages show the existing "GenLayer's test
+  network is being upgraded" banner and disable the forms. Everything mirrored still renders.
+- **Retired generations.** After `web/config.js` names the new generation, items of the old ones
+  keep their pages, cards and vote tallies from the mirror. The Worker does not ask the chain
+  about a generation marked gone: no finalize, no tally backfill, no page reads, and an id that
+  was never mirrored is a 404. Such an item is served with `archived: true` and links the chain
+  explorer's page of its contract (which still exists there) instead of a transaction page the
+  GenLayer explorer no longer has. A closed generation that was never marked (the pair and the
+  site were deployed before any cron run saw the old current generation missing) is marked by the
+  cron itself: after the current generation's stats it asks closed generations of the same
+  network for theirs, at most two a run, newest first, each once a day (settings row
+  `gone_probe`), and a `contract not found` marks that generation. A visitor's read of an old id
+  that is not mirrored marks it too.
+
+### Deploying generation b5
+
+From `web/` (the deployer key is the one in `../.env`; it holds about 49 GEN):
+
+```bash
+node scripts/deploy.mjs --network bradbury --gen b5 --start-id 400001 --preflight   # read-only
+node scripts/deploy.mjs --network bradbury --gen b5 --start-id 400001               # sends two deploys
+node scripts/call.mjs proof_domain      # must print 4221:<promises address, lower case>
+node scripts/call.mjs stats             # first_id 400001, zero items
+npm test
+npm run deploy:site
+```
+
+The first id must be above the retired generation's (b4 started at 300001), so that an old
+verification code can never name a new promise. The real run prints the preflight notes, then for
+each contract `Deploying ...`, `Fee deposit: 0.004000 GEN ...`, `Tx: 0x...`, `Execution result:
+FINISHED_WITH_RETURN`, `Contract (checks): 0x...`, and at the end `Wrote web/config.js` and the
+two `stats(): first_id 400001 (as asked)` lines. Cost: two deposits of 0.004 GEN (almost all of
+it refunded at finality; the deploys sampled consumed about 0.000003 GEN) and under 0.001 GEN of
+gas. However a deploy stops (decided without success, refused by the SDK, an RPC error, a wait
+that timed out), the script's closing lines say whether a transaction was sent, whether it is safe
+to run again, and the full command that finishes the pair (`--checks 0x...`). A line that begins
+"Do NOT run the deploy again yet" means a transaction left and its outcome is unknown: look at it
+with the `node scripts/tx.mjs` command printed there first. Each real run is also written, step by
+step, to `research/deploys/bradbury-b5.jsonl` (git-ignored), and a later run refuses to deploy a
+half that record shows as deployed or still open (`--ignore-record` overrides).
+
+Deploy the site once before the pair if it has not been deployed since the reset: that Worker
+shows the "being upgraded" banner, closes the relay and marks b1 to b4 in one cron run. The order
+is not required for correctness: the cron of the b5 Worker marks them within two runs as well.
+
+### Not known yet
+
+- Whether a relayed check runs within the default fee budget. Phase 3 charges a leader's and a
+  validator's model calls against the transaction's time units (100 and 200 by default). The first
+  relayed `check_claim` will show it; `RELAY_LEADER_UNITS` and `RELAY_VALIDATOR_UNITS` raise the
+  budget without a code change (`CALL_LEADER_UNITS`, `CALL_VALIDATOR_UNITS` for `call.mjs`).
+- What `gl.message.chain_id` is inside the contract now (the v0.6 node says contracts get the real
+  chain id). `call.mjs proof_domain` prints it; anything but 4221 needs `PROOF_CHAIN_ID`.
+- Whether the contract's methods behave the same under GenVM v0.4 at run time. The module loads
+  and the constructor runs; no write was sent. The contract tests still run the v0.2.16 twin.
+- The node's rate limits. `gen_getContractSchema` answered `rate limit exceeded` after a short
+  burst, and four `gen_call` within about a second were limited once. Sequential reads at two a
+  second were fine. The cron reads one after the other.
+- Whether studionet still takes writes from genlayer-js 1.1.8: its `sim_getFeeConfig` now answers
+  `enabled: true`. The site would show the maintenance banner there (the browser probes it).
+- When Bradbury will be redeployed next, and when Clarke gets a node RPC.
+
 ## Deploy attempt on 12 November 2026: refused for size
 
 The deployer was funded (49 GEN) and genlayer-js 2.0.0-rc.3 was installed for the attempt. Nothing
@@ -192,7 +345,8 @@ as well; the earlier error count is not taken back. Not run against the real net
 
 ## Short answer
 
-- Target: **Testnet Bradbury** (chain id 4221, RPC `https://rpc-bradbury.genlayer.com`).
+- Target: **Testnet Bradbury** (chain id 4221, RPC `https://rpc.bradbury.genlayer.com` for reads and
+  `https://rpc.testnet-chain.genlayer.com` for sending, since Phase 3: see the first section).
 - The network is now one setting. `web/config.js` holds `NETWORK`; the deploy script, the command
   line helpers, the Worker and the site read chain id, RPC, explorer and transaction shapes for it
   from `web/shared/networks.js`. Studionet behaves exactly as before.
@@ -209,7 +363,7 @@ as well; the earlier error count is not taken back. Not run against the real net
 | Network | Chain id | What it is | Use it for |
 | --- | --- | --- | --- |
 | studionet | 61999 | GenLayer's hosted Studio. Free writes, GenVM v0.2.16, can be reset. | What is live today. |
-| Testnet Bradbury | 4221 | The persistent, production-like testnet. Fees in GEN, GenVM v0.3, five validators per transaction. | The grant target. |
+| Testnet Bradbury | 4221 | The persistent, production-like testnet. Fees in GEN, GenVM v0.3 (v0.4 since Phase 3), five validators per transaction. Its GenLayer contracts have been redeployed twice on the same chain, each time orphaning the intelligent contracts on it. | The grant target. |
 | Testnet Asimov | 4221 | Older testnet. | Nothing: its RPC did not answer in any probe and the docs no longer list it. The deploy script knows the name only to refuse it. |
 | studio-dev | 61997 | A hosted Studio with fees switched on and GenVM v0.3. | An optional rehearsal before Bradbury (not in the network table yet). |
 
@@ -220,7 +374,8 @@ Checked with read-only calls on 11 November 2026:
 
 - `eth_chainId` is `0x107d` (4221); block 0 has the hash
   `0x17d89764d4f4f963158fc4c5e8f2cb670c2837740b35f37081c12860c3df97e4`. The script compares this
-  hash before deploying, because Bradbury has reused chain id 4221 across resets.
+  hash before deploying, because Bradbury has reused chain id 4221 across resets. (Since Phase 3
+  this is not enough: a redeploy can keep block 0. The preflight also asks the AddressManager.)
 - `eth_gasPrice` is 10,000,000 wei (studionet: 0).
 - A transaction is read with `gen_getTransactionReceipt [{txId}]` and its status with
   `gen_getTransactionStatus [{txId}]`. `eth_getTransactionByHash` answers null for a GenLayer

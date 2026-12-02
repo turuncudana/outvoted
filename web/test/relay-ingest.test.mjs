@@ -42,7 +42,7 @@ test("check_claim: the item is found with find_claim (one contract read) and mir
   // The item is served, findable by its claim, and /t/<hash> leads to it.
   const served = await (await call(w, `/api/v/${FIRST}`)).json();
   assert.equal(served.tx_hash, r.id);
-  assert.equal(served.explorer_url, `https://explorer-bradbury.genlayer.com/tx/${r.id}`);
+  assert.equal(served.explorer_url, `https://scan.bradbury.genlayer.com/tx/${r.id}`);
   const found = await (await call(w, `/api/find?claim=${encodeURIComponent(CLAIM_ARGS[0])}`)).json();
   assert.equal(found.item.id, FIRST);
   assert.equal((await call(w, `/t/${r.id}`)).headers.get("location"), `/v/${FIRST}`);

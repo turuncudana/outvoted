@@ -47,9 +47,10 @@ test("GET /api/config carries the spec fields", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("content-type"), "application/json");
   assert.deepEqual(Object.keys(body).sort(), [
-    "chain_id", "contract", "contracts", "explorer", "fees", "gen", "mention_genlayer", "network", "network_label", "product", "proof", "relay",
+    "chain_id", "contract", "contract_missing", "contracts", "explorer", "fees", "gen", "mention_genlayer", "network", "network_label", "product", "proof", "relay",
     "rpc", "show_model_setup", "site_origin", "writes_paused",
   ]);
+  assert.equal(body.contract_missing, false);
   // Studionet has one contract and no relay (docs/relay-design.md 3.4): additions only.
   assert.deepEqual(body.contracts, { checks: body.contract, promises: body.contract });
   assert.deepEqual(body.relay, { enabled: false, open: false, reason: "", daily_cap: 200, per_visitor: 10 });

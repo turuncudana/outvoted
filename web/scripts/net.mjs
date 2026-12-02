@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { NETWORK as CONFIG_NETWORK } from "../config.js";
-import { DEFAULT_NETWORK, NETWORK_NAMES, networkName, networkOf } from "../shared/networks.js";
+import { DEFAULT_NETWORK, NETWORK_NAMES, networkName, networkOf, sendRpc } from "../shared/networks.js";
 import { SIGNED_METHODS, VIEW_METHODS, WRITE_METHODS, contractFor, contractsOf } from "../shared/relay.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -38,12 +38,16 @@ export function takeNetwork(argv, fallback = configuredNetwork()) {
 
 // Two SDK versions are installed side by side (web/package.json): "genlayer-js" is 1.1.8, the one
 // that writes to studionet (GenVM v0.2), and "genlayer-js-v2" is the npm alias of
-// genlayer-js@2.0.0-rc.3, the one that writes to a node network such as Testnet Bradbury (GenVM
-// v0.3, fee deposits). Each script picks by network, so nobody swaps packages by hand.
+// genlayer-js@2.2.0, the one that writes to a node network such as Testnet Bradbury (GenVM v0.4,
+// fee deposits). Each script picks by network, so nobody swaps packages by hand.
+// The alias is pinned to an exact version on purpose: the SDK carries the addresses of the
+// testnet's consensus contracts, and GenLayer redeploys those (2.0.0-rc.3 wrote to "Phase 2",
+// which the network left on 24 November 2026; 2.1.0 and later write to "Phase 3"). The preflight
+// below asks the network's AddressManager whether the installed SDK still matches.
 // The SDK package for a network: "genlayer-js-v2" where the network is not a Studio, else "genlayer-js".
 export const sdkPackage = (profile) => (profile?.studio === false ? "genlayer-js-v2" : "genlayer-js");
 
-// The installed version of the SDK a network uses ("1.1.8", "2.0.0-rc.3"), or "" when it cannot
+// The installed version of the SDK a network uses ("1.1.8", "2.2.0"), or "" when it cannot
 // be read. Without a network: the Studio SDK.
 export function sdkVersion(profile) {
   try {
@@ -77,12 +81,18 @@ export async function sdkChain(profile) {
   return chain;
 }
 
-// An SDK client for a network row. The endpoint is always the table's RPC: the SDK's own
-// default for a testnet may be an RPC without the gen_* methods.
+// An SDK client for a network row. One client talks to one endpoint, and on Bradbury reading and
+// sending are two endpoints (web/shared/networks.js rpc and rpc_send):
+//   without an account  a reader, on the table's RPC (the GenLayer node: readContract, schemas);
+//   with an account     a sender, on the send RPC (the chain RPC: fee estimate, gas estimate,
+//                       deployContract, writeContract, and waiting for the receipt, which the SDK
+//                       reads from the consensus contracts with eth_call).
+// A sender cannot readContract on Bradbury (the chain RPC has no gen_call): open a reader for that.
+// Where a network has one endpoint (studionet) both are the same.
 export async function sdkClient(profile, account) {
   const { createClient } = await sdk(profile);
   const chain = await sdkChain(profile);
-  return createClient({ chain, endpoint: profile.rpc, ...(account ? { account } : {}) });
+  return createClient({ chain, endpoint: account ? sendRpc(profile) : profile.rpc, ...(account ? { account } : {}) });
 }
 
 // One read-only JSON-RPC call. Throws Error with the RPC's message.
@@ -104,10 +114,60 @@ export async function rawRpc(url, method, params = [], { fetchFn = fetch, timeou
   return body.result;
 }
 
-// "# v0.3.0" -> "v0.3" (the GenVM line a contract's first line asks for), or "".
+// "# v0.4.0" -> "v0.4" (the GenVM line a contract's first line asks for), or "".
 export function headerFamily(code) {
   const m = /^#\s*v(\d+)\.(\d+)\./.exec(String(code || ""));
   return m ? `v${m[1]}.${m[2]}` : "";
+}
+
+// The real deploy path up to, and not including, the signature: the SDK estimates the fee deposit
+// and the gas of the consensus contract's addTransaction with the deploy's own bytes, and then
+// asks the account to sign. This account cannot sign (it has only an address), and while this
+// runs any eth_send* request is refused before it leaves the process, so nothing can be sent.
+// Returns { gas, gasPrice, feeValue } (wei and gas units); throws with the network's reason when
+// the estimate reverts (for example a source above the size limit, or a deposit below the floor).
+const NOT_SIGNED = "preflight: nothing is signed";
+export async function estimateDeploy(profile, { code, args, from }) {
+  const { createClient } = await sdk(profile);
+  const chain = await sdkChain(profile);
+  const account = { address: from, type: "local", signTransaction: async () => { throw new Error(NOT_SIGNED); } };
+  let gas = null;
+  let gasPrice = 0n;
+  const realFetch = globalThis.fetch;
+  const realError = console.error;
+  globalThis.fetch = async (url, init) => {
+    let body = null;
+    try { body = JSON.parse(init?.body ?? "null"); } catch { body = null; }
+    const method = body && !Array.isArray(body) ? String(body.method || "") : "";
+    if (/^eth_send/i.test(method)) throw new Error("preflight: refused to send a transaction");
+    const res = await realFetch(url, init);
+    if (method === "eth_estimateGas" || method === "eth_gasPrice") {
+      try {
+        const answer = await res.clone().json();
+        if (typeof answer?.result === "string") {
+          if (method === "eth_estimateGas") gas = BigInt(answer.result);
+          else gasPrice = BigInt(answer.result);
+        }
+      } catch { /* the SDK reports what it could not read */ }
+    }
+    return res;
+  };
+  console.error = () => {}; // the SDK prints every RPC error it also throws
+  try {
+    const client = createClient({ chain, endpoint: sendRpc(profile), account });
+    const estimate = await client.estimateTransactionFees();
+    try {
+      await client.deployContract({ code, args, fees: { distribution: estimate.distribution, feeValue: estimate.feeValue } });
+      throw new Error("the SDK did not stop at the signature");
+    } catch (e) {
+      if (!String(e?.message || e).includes(NOT_SIGNED)) throw e;
+    }
+    if (gas === null) throw new Error("the network gave no gas estimate for this deploy");
+    return { gas, gasPrice, feeValue: BigInt(estimate.feeValue) };
+  } finally {
+    globalThis.fetch = realFetch;
+    console.error = realError;
+  }
 }
 
 const GEN = 10n ** 18n;
@@ -117,13 +177,45 @@ export const formatGen = (wei) => {
   const frac = ((w % GEN) * 1000n) / GEN;
   return `${whole}.${String(frac).padStart(3, "0")} GEN`;
 };
+// Six decimals, for fee deposits and gas costs far below one GEN.
+export const formatGenFine = (wei) => {
+  const w = BigInt(wei);
+  return `${w / GEN}.${String(((w % GEN) * 1000000n) / GEN).padStart(6, "0")} GEN`;
+};
 
 // The public Bradbury RPC refused a deploy simulation whose calldata was above this many hex
 // characters (about 64 KiB of source). Whether a real deploy has the same cap is not known.
 export const SIMULATION_HEX_LIMIT = 131072;
-// A trivial write on Bradbury locked a 3 GEN deposit; a deploy of this contract will need more.
-// Below this balance the deploy still runs, with a warning.
+// Below this balance the deploy still runs, with a warning. On Bradbury Phase 3 the SDK's default
+// deposit for a deploy is 0.004 GEN (most of it comes back) and the gas costs less than 0.001 GEN,
+// so this is far more than a deploy needs; it is the level at which to visit the faucet again.
 export const LOW_BALANCE_WEI = 10n * GEN;
+
+// getAddress(string) of the consensus deployment's AddressManager, called with eth_call.
+const GET_ADDRESS_SELECTOR = "0xbf40fac1";
+const word = (hex) => hex.padStart(64, "0");
+export function getAddressCall(name) {
+  const text = Buffer.from(String(name), "utf8").toString("hex");
+  return GET_ADDRESS_SELECTOR + word("20") + word((text.length / 2).toString(16)) + text.padEnd(Math.ceil(text.length / 64) * 64, "0");
+}
+const addressOfWord = (hex) => (/^0x[0-9a-f]{64}$/i.test(String(hex)) ? "0x" + String(hex).slice(26) : "");
+const sameAddress = (a, b) => !!a && String(a).toLowerCase() === String(b).toLowerCase();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// One deploy, simulated by the network's own GenVM: gen_call with type "deploy" runs the source
+// and its constructor on the node and stores nothing. No transaction, no fee, no key. Throws when
+// the node refuses the source or the constructor fails. Node networks only.
+export async function simulateDeploy(profile, { code, args = [], from }, { rpc = (m, p) => rawRpc(profile.rpc, m, p, { timeoutMs: 60000 }) } = {}) {
+  const { abi } = await sdk(profile);
+  const { toHex, toRlp } = await import("viem");
+  const call = args.length ? { args } : {};
+  // The same bytes the SDK's deployContract sends: RLP [source, constructor calldata, leader_only].
+  const data = toRlp([toHex(new TextEncoder().encode(String(code))), toHex(abi.calldata.encode(call)), "0x00"]);
+  const r = await rpc("gen_call", [{ type: "deploy", from, data, transaction_hash_variant: "latest-nonfinal" }]);
+  const status = r && typeof r === "object" ? r.status : null;
+  if (status && Number(status.code) !== 0) throw new Error(`the constructor did not finish: ${String(status.message || status.code).slice(0, 200)}`);
+  return r;
+}
 
 // What can be said about a deploy without any network call: used by --dry-run and by preflight.
 // Returns { problems, warnings }: a problem stops a real deploy, a warning is only printed.
@@ -140,8 +232,8 @@ export function staticChecks({ profile, code, sdk = sdkVersion(profile) }) {
       `the contract asks for GenVM ${family} but ${profile.name} runs GenVM ${profile.genvm}: it would be rejected as an invalid contract. ` +
         (profile.genvm === "v0.2"
           ? "Build the GenVM v0.2.16 twin of the current source (from the project root: .venv/Scripts/python tests/direct/twin.py research/outvoted-2.0/outvoted.py) " +
-            "and deploy it with --contract research/outvoted-2.0/outvoted.py, or pick a GenVM v0.3 network. research/outvoted-1.3 is only the copy of what is live today, without the audit's fixes."
-          : "Deploy the GenVM v0.3 port (contracts/outvoted.py)."),
+            "and deploy it with --contract research/outvoted-2.0/outvoted.py, or pick a GenVM v0.4 network (Bradbury). research/outvoted-1.3 is only the copy of what is live today, without the audit's fixes."
+          : `Deploy the GenVM ${profile.genvm} source (contracts/outvoted.py and the pair built from it): its first two lines name the GenVM line and the runner.`),
     );
   }
   if (!profile.studio) {
@@ -149,7 +241,7 @@ export function staticChecks({ profile, code, sdk = sdkVersion(profile) }) {
     if (!(major >= 2)) {
       problems.push(
         `genlayer-js ${sdk || "(unknown)"} cannot write to ${profile.label}: it targets consensus contracts that no longer exist there and encodes calls for GenVM v0.2. ` +
-          'The scripts use the "genlayer-js-v2" package there (genlayer-js 2.0.0-rc.3): run npm install in web/ and try again.',
+          'The scripts use the "genlayer-js-v2" package there (genlayer-js 2.2.0): run npm install in web/ and try again.',
       );
     }
     if (Buffer.byteLength(String(code), "utf8") * 2 > SIMULATION_HEX_LIMIT) {
@@ -164,13 +256,22 @@ export function staticChecks({ profile, code, sdk = sdkVersion(profile) }) {
 }
 
 // Every read-only check a deploy runs before it sends anything. `rpc(method, params)` is the
-// network's JSON-RPC; `deployer` is the address that will sign (or "" when no key exists yet);
-// `consensus` is the address of the SDK chain's consensus contract (node networks).
+// network's JSON-RPC (the node, for reads); `send(method, params)` is the endpoint the transaction
+// will be sent to (default: the same); `deployer` is the address that will sign (or "" when no key
+// exists yet); `consensus` is the address of the SDK chain's consensus contract (node networks).
+// Node networks, all optional:
+//   sources   [{ file, code }] of everything that will be deployed (default: the one `code`);
+//   simulate  async (source) => run the deploy in the network's GenVM without sending (simulateDeploy);
+//   estimate  async (source) => { gas, feeValue, gasPrice } of the real deploy path, without signing.
 // Returns { problems, warnings, notes }.
-export async function preflight({ profile, code, sdk = sdkVersion(profile), deployer = "", consensus = "", rpc }) {
+export async function preflight({
+  profile, code, sdk = sdkVersion(profile), deployer = "", consensus = "", rpc, send = rpc, sources = null, simulate = null, estimate = null, pauseMs = 6000,
+}) {
   const { problems, warnings } = staticChecks({ profile, code, sdk });
   const notes = [];
   if (!profile.available) return { problems, warnings, notes };
+  const list = sources && sources.length ? sources : [{ file: "the contract", code }];
+  const brief = (e) => String(e?.message || e).slice(0, 160);
 
   let chainId;
   try {
@@ -204,14 +305,82 @@ export async function preflight({ profile, code, sdk = sdkVersion(profile), depl
         if (!problems.some((p) => p.includes("asks for GenVM"))) problems.push(`${profile.name} rejects the contract (${text.slice(0, 160)})`);
       } else warnings.push(`could not check the contract against ${profile.name}: ${text.slice(0, 120)}`);
     }
-  } else if (consensus) {
-    try {
-      const bytecode = String(await rpc("eth_getCode", [consensus, "latest"]));
-      if (bytecode.length <= 2) {
-        problems.push(`the consensus contract genlayer-js ${sdk} writes to (${consensus}) has no code on ${profile.name}: this SDK version is for an earlier deployment of the testnet`);
-      } else notes.push("the SDK's consensus contract exists");
-    } catch (e) {
-      problems.push(`could not check the consensus contract: ${String(e?.message || e).slice(0, 120)}`);
+  } else {
+    // The endpoint the transaction goes to must be the same chain as the one that is read.
+    if (send !== rpc) {
+      try {
+        const id = parseInt(String(await send("eth_chainId")), 16);
+        const block = profile.genesis_hash ? await send("eth_getBlockByNumber", ["0x0", false]) : null;
+        if (id !== profile.chain_id) problems.push(`the send RPC (${sendRpc(profile)}) answers chain id ${id}, expected ${profile.chain_id}`);
+        else if (block && String(block?.hash || "").toLowerCase() !== profile.genesis_hash) problems.push(`block 0 of the send RPC (${sendRpc(profile)}) is not the one of ${profile.label}`);
+        else notes.push(`the send RPC (${sendRpc(profile)}) is the same chain`);
+      } catch (e) {
+        problems.push(`the send RPC (${sendRpc(profile)}) did not answer: ${brief(e)}`);
+      }
+    }
+    if (consensus) {
+      try {
+        const bytecode = String(await send("eth_getCode", [consensus, "latest"]));
+        if (bytecode.length <= 2) {
+          problems.push(`the consensus contract genlayer-js ${sdk} writes to (${consensus}) has no code on ${profile.name}: this SDK version is for an earlier deployment of the testnet`);
+        } else notes.push("the SDK's consensus contract exists");
+      } catch (e) {
+        problems.push(`could not check the consensus contract: ${brief(e)}`);
+      }
+      // Code alone proves nothing on Bradbury: the contracts of every earlier phase keep their
+      // code on the same chain. The deployment's AddressManager names the consensus contract
+      // the network follows now.
+      if (profile.address_manager) {
+        try {
+          const named = addressOfWord(await send("eth_call", [{ to: profile.address_manager, data: getAddressCall("ConsensusMain") }, "latest"]));
+          if (!named || /^0x0{40}$/.test(named)) problems.push(`the AddressManager of ${profile.label} (${profile.address_manager}) names no consensus contract: the network was redeployed, see docs/testnet.md`);
+          else if (!sameAddress(named, consensus)) {
+            problems.push(
+              `genlayer-js ${sdk} writes to the consensus contract ${consensus}, but ${profile.label} now follows ${named} (its AddressManager ${profile.address_manager}): ` +
+                "this SDK version is for another phase of the testnet and a transaction sent with it would never be processed. Install the genlayer-js version whose testnetBradbury preset names that address (web/package.json, genlayer-js-v2).",
+            );
+          } else notes.push("the SDK's consensus contract is the one the network's AddressManager names");
+        } catch (e) {
+          problems.push(`could not ask the AddressManager (${profile.address_manager}) for the consensus contract: ${brief(e)}`);
+        }
+      }
+    }
+    // Does the node's GenVM load each source (header, runner hash, imports)? gen_getContractSchema
+    // answers from the code alone. The node limits this method: one retry after a pause.
+    for (const s of list) {
+      const ask = () => rpc("gen_getContractSchema", [{ code: Buffer.from(String(s.code ?? ""), "utf8").toString("base64") }]);
+      try {
+        let schema;
+        try {
+          schema = await ask();
+        } catch (e) {
+          if (!/rate limit/i.test(String(e?.message || e))) throw e;
+          await sleep(pauseMs);
+          schema = await ask();
+        }
+        const methods = schema && typeof schema === "object" && schema.methods && typeof schema.methods === "object" ? Object.keys(schema.methods).length : 0;
+        notes.push(`the network's GenVM loads ${s.file}${methods ? ` (${methods} public methods)` : ""}`);
+      } catch (e) {
+        const text = String(e?.message || e);
+        if (/invalid_contract|VMError|execution failed/i.test(text)) {
+          problems.push(
+            `${profile.name} rejects ${s.file}: ${text.slice(0, 160)}.` +
+              (/runner/i.test(text) ? " The runner its second line names (py-genlayer:...) is not one this network's GenVM has: see docs/testnet.md for the current header." : ""),
+          );
+        } else warnings.push(`could not check ${s.file} against the GenVM of ${profile.name}: ${text.slice(0, 120)}`);
+      }
+    }
+    if (typeof simulate === "function" && !problems.length) {
+      for (const s of list) {
+        try {
+          await simulate(s);
+          notes.push(`simulated deploy of ${s.file}: the constructor ran in the network's GenVM`);
+        } catch (e) {
+          const text = String(e?.message || e);
+          if (/rate limit|fetch failed|timed? ?out|HTTP \d+/i.test(text)) warnings.push(`could not simulate the deploy of ${s.file}: ${text.slice(0, 120)}`);
+          else problems.push(`the simulated deploy of ${s.file} failed: ${text.slice(0, 200)}`);
+        }
+      }
     }
   }
 
@@ -228,6 +397,22 @@ export async function preflight({ profile, code, sdk = sdkVersion(profile), depl
         } else {
           notes.push(`deployer balance ${formatGen(balance)}`);
           if (balance < LOW_BALANCE_WEI) warnings.push(`the deployer holds ${formatGen(balance)}; a deploy may need more than that as its deposit`);
+          // The real deploy path up to, not including, the signature: the fee deposit the network's
+          // policy asks for and the gas the consensus contract's addTransaction needs.
+          if (typeof estimate === "function" && !problems.length) {
+            let needed = 0n;
+            for (const s of list) {
+              try {
+                const q = await estimate(s);
+                const gasCost = BigInt(q.gas) * BigInt(q.gasPrice || 0);
+                needed += BigInt(q.feeValue) + gasCost;
+                notes.push(`${s.file}: fee deposit ${formatGenFine(q.feeValue)} (the unused part is refunded), gas ${q.gas} units (about ${formatGenFine(gasCost)})`);
+              } catch (e) {
+                problems.push(`the network would refuse the deploy of ${s.file}: ${String(e?.message || e).slice(0, 240)}`);
+              }
+            }
+            if (needed > balance) problems.push(`the deploy needs about ${formatGenFine(needed)} and the deployer holds ${formatGen(balance)}`);
+          }
         }
       } catch (e) {
         problems.push(`could not read the deployer's balance: ${String(e?.message || e).slice(0, 120)}`);
@@ -235,6 +420,34 @@ export async function preflight({ profile, code, sdk = sdkVersion(profile), depl
     }
   }
   return { problems, warnings, notes };
+}
+
+// What became of a transaction that was broadcast to the chain, by its EVM hash (read-only). A
+// GenLayer transaction has two names: the hash of the EVM transaction that carried it to the
+// consensus contract, and the GenLayer id that contract gave it (its NewTransaction event). The
+// SDK returns only the id, and only after the EVM transaction is mined, so a script that stops in
+// between knows the EVM hash alone. Returns
+//   { state: "pending" }             the chain has no receipt for it (yet)
+//   { state: "reverted" }            mined and reverted: nothing was created, any deposit came back
+//   { state: "mined", txId }         mined; txId is the GenLayer id, or "" when the receipt holds
+//                                    no NewTransaction event (the consensus did not take it)
+// The event is read the way genlayer-js reads it (viem parseEventLogs with the SDK chain's ABI).
+export async function evmOutcome(profile, evmHash, { rpc = (m, p) => rawRpc(sendRpc(profile), m, p) } = {}) {
+  const receipt = await rpc("eth_getTransactionReceipt", [evmHash]);
+  if (!receipt) return { state: "pending" };
+  if (receipt.status === "0x0") return { state: "reverted" };
+  const [{ parseEventLogs }, chain] = await Promise.all([import("viem"), sdkChain(profile)]);
+  let txId = "";
+  for (const eventName of ["NewTransaction", "CreatedTransaction"]) {
+    try {
+      const found = parseEventLogs({ abi: chain.consensusMainContract?.abi || [], eventName, logs: receipt.logs || [] });
+      if (found.length) {
+        txId = String(found[0].args?.txId || "");
+        break;
+      }
+    } catch { /* an SDK without that event */ }
+  }
+  return { state: "mined", txId };
 }
 
 // How a decided deploy or write ended, from a receipt of either shape (Studio or node).
@@ -258,7 +471,9 @@ export const PAIR_SOURCE = "contracts/outvoted.py";
 export const PAIR_FILES = { checks: "contracts/build/checks.py", promises: "contracts/build/promises.py" };
 export const PAIR_PARTS = Object.keys(PAIR_FILES);
 // Bytes of source Bradbury accepted on 12 November 2026 (38,906 was refused). Same number as LIMIT
-// in contracts/build_split.py.
+// in contracts/build_split.py. Bradbury Phase 3 takes more (a 42,196 byte contract was deployed
+// there on 27 November 2026 with the SDK's default deposit), but its exact limit was not measured,
+// so the build keeps the proven number.
 export const SOURCE_LIMIT = 38875;
 export const BUILD_COMMAND = "PYTHONUTF8=1 .venv/Scripts/python -W ignore contracts/build_split.py";
 

@@ -2,8 +2,9 @@
 // Add --network NAME (studionet, bradbury) to talk to another network than the one in config.js.
 // Where config.js names two contracts (a pair: CONTRACT for checks, CONTRACT_PROMISES for
 // promises), each method goes to the contract that holds it and stats is read from both.
-// The SDK follows the network: genlayer-js 1.1.8 on studionet, 2.0.0-rc.3 ("genlayer-js-v2") on a
-// node network such as Bradbury.
+// The SDK follows the network: genlayer-js 1.1.8 on studionet, 2.2.0 ("genlayer-js-v2") on a
+// node network such as Bradbury. There a write is sent through the chain RPC and reads go to the
+// GenLayer node (rpc_send and rpc in web/shared/networks.js; net.mjs sdkClient picks).
 // Writes (signed with DEPLOYER_KEY from ../.env; each one is a transaction on that network, and on
 // a network that charges fees the key's address must hold GEN):
 //   node scripts/call.mjs check_post https://x.com/name/status/123 [--second-opinion] [source urls...]
@@ -136,8 +137,9 @@ async function write(functionName, methodArgs) {
   }
   const hash = await c.writeContract({ address, functionName, args, value: 0n, ...(fees ? { fees } : {}) });
   console.log("tx", hash, "to", address);
+  // genlayer-js 2.x names the wait "decided" (accepted, or ended without a result).
   const r = await c.waitForTransactionReceipt({
-    hash, status: TransactionStatus.ACCEPTED, interval: 5000, retries: 200, fullTransaction: true,
+    hash, ...(profile.studio === false ? { waitUntil: "decided" } : { status: TransactionStatus.ACCEPTED }), interval: 5000, retries: 200, fullTransaction: true,
   });
   // Studio receipts carry the leader's return value; a node receipt (testnet) only says how the
   // execution ended, so a new item is looked up afterwards (lookupAfter).

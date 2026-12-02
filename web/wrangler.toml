@@ -43,6 +43,8 @@ RELAY_DAILY_CAP = "200"        # relayed transactions per UTC day, all visitors 
 RELAY_PER_VISITOR_DAY = "10"   # per visitor (daily hash of address and user agent)
 RELAY_PER_ADDRESS_DAY = "30"   # per network address, whatever its user agent
 RELAY_MIN_BALANCE_GEN = "2"    # no relaying while the relay's balance is below this
+RELAY_LEADER_UNITS = "600"      # Bradbury Phase 3: the default 100 ends a check in LeaderTimeout; 600 is the network maximum
+RELAY_VALIDATOR_UNITS = "600"
 # Optional: PROOF_CHAIN_ID (only if `call.mjs proof_domain` reports another chain id than the
 # network table), RELAY_LEADER_UNITS and RELAY_VALIDATOR_UNITS (fee budget overrides).
 
@@ -98,6 +100,8 @@ RELAY_DAILY_CAP = "200"
 RELAY_PER_VISITOR_DAY = "10"
 RELAY_PER_ADDRESS_DAY = "30"
 RELAY_MIN_BALANCE_GEN = "2"
+RELAY_LEADER_UNITS = "600"      # Bradbury Phase 3: the default 100 ends a check in LeaderTimeout; 600 is the network maximum
+RELAY_VALIDATOR_UNITS = "600"
 
 [[env.production.d1_databases]]
 binding = "DB"

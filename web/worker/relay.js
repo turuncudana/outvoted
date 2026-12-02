@@ -13,7 +13,7 @@
 
 import { SIGNED_METHODS, WRITE_METHODS, encodeProof, parseProof, proofMessage, sha256Hex } from "../shared/relay.js";
 import { networkProfile } from "./chain.js";
-import { contractOf, getRow, knownLatest, nowIso, parseJson } from "./mirror.js";
+import { contractOf, getRow, isGone, knownLatest, nowIso, parseJson } from "./mirror.js";
 import { lineHash, visitorHash } from "./metrics.js";
 import { writesPaused } from "./moderation.js";
 
@@ -82,6 +82,7 @@ const MESSAGES = {
   bad_request: "Send a JSON object with method, args and an optional sig.",
   bad_method: "This is not a method the relay sends.",
   paused: "New requests are paused for now.",
+  maintenance: "GenLayer's test network is being upgraded, so new requests are paused.",
   relay_unconfigured: "New requests are switched off on this site for now.",
   proof_required: "A promise needs a maker signature from this browser.",
   bad_proof: "The maker signature does not match this request.",
@@ -311,6 +312,8 @@ export async function relayCron(app) {
 
 // For /api/config and the boot JSON: { enabled, open, reason, daily_cap, per_visitor }. No network
 // call: the balance and today's count come from relay_state. An unknown balance counts as open.
+// reason "contract_missing": the chain no longer knows this generation's contract (mirror.js
+// "generations that left the chain"), so a request would be paid for and go nowhere.
 export function relayPublic(app, ctx) {
   const set = relaySettings(app.env);
   const base = { enabled: false, open: false, reason: "", daily_cap: set.daily_cap, per_visitor: set.per_visitor };
@@ -319,6 +322,7 @@ export function relayPublic(app, ctx) {
   const deployer = lc(app.deps?.config?.DEPLOYER);
   let reason = "";
   if (writesPaused(app.env, ctx?.settings)) reason = "paused";
+  else if (isGone(ctx, app.live.gen)) reason = "contract_missing";
   else if (!relayKey(app.env) || typeof app.deps?.openRelay !== "function" || !app.live.address || (deployer && lc(state.address) === deployer)) {
     reason = "relay_unconfigured";
   } else if (/^\d+$/.test(String(state.balance_wei ?? "")) && BigInt(state.balance_wei) < set.min_balance_wei) reason = "relay_low_balance";
@@ -469,6 +473,8 @@ export async function relayRequest(app, body) {
   // 5. the pause switch
   const ctx = await app.context();
   if (writesPaused(app.env, ctx.settings)) return refuse(503, "paused");
+  // 5b. the contract is not on the chain any more (the network was redeployed): nothing to send to
+  if (isGone(ctx, app.live.gen)) return refuse(503, "maintenance", { headers: { "retry-after": "3600" } });
   // 6. a usable key that is not the deployer's, and a contract to send to
   const gen = ctx.live;
   const kind = WRITE_METHODS[method] === "promises" ? "p" : "v";

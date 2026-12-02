@@ -12,7 +12,7 @@ import {
 } from "./chain.js";
 import {
   ITEM_LANG, LIVE_GEN, LIVE_SLACK, MISSING_MEMO_MS, ROW_COLS, SLACK_PER_MINUTE, VISIBLE_GEN, claimKey, contractOf, devOverrides, genForId, getRow, guessProvisional, ingest,
-  isUnknownTx, knownLatest, latestIds, liveFirstId, liveGeneration, liveRead, loadContext, normalizeDict, nowIso, parseJson, refreshListing, auditListing, rememberUnknownTx,
+  isGone, isUnknownTx, knownLatest, latestIds, liveFirstId, liveGeneration, liveRead, loadContext, normalizeDict, nowIso, parseJson, refreshListing, auditListing, rememberUnknownTx,
   resetMirrorState, runCron, statusOfDict, toItem,
 } from "./mirror.js";
 import {
@@ -90,6 +90,9 @@ export function makeApp(env, deps = {}, { request = null, ctx = null, cron = fal
 // contract is the checks contract (or the only one); contracts names both parts of the product (the
 // same address twice with one contract). relay says whether the Worker sends writes for visitors
 // and whether it would take one now; proof is what a maker proof must name (null without fees).
+// contract_missing: the chain answers "contract not found" for this generation's contract (the
+// cron noticed; mirror.js "generations that left the chain"). The site then shows the "network is
+// being upgraded" banner and sends no new request; everything mirrored still renders.
 export function publicConfig(app, ctx) {
   const net = networkProfile(app.live.network);
   const contract = app.rawContract || app.live.address || null;
@@ -106,6 +109,7 @@ export function publicConfig(app, ctx) {
     contract,
     contracts: { checks: contract, promises },
     gen: app.live.gen,
+    contract_missing: isGone(ctx, app.live.gen),
     mention_genlayer: app.env.MENTION_GENLAYER === "true",
     show_model_setup: app.showSetup,
     writes_paused: writesPaused(app.env, ctx?.settings),
@@ -179,9 +183,13 @@ export function itemTtl(item) {
 
 // ------------------------------------------------------------------ items
 
-function buildItem(app, row, gen) {
+// gone: the generations that left the chain (ctx.gone). An item of one of them links the chain
+// explorer's page of its contract, the one place that still shows it.
+function buildItem(app, row, gen, gone = null) {
   // An item links the explorer of the network its own generation lives on.
-  return toItem(row, { gen, showSetup: app.showSetup, explorer: networkProfile(gen?.network || app.live.network).explorer });
+  const net = networkProfile(gen?.network || app.live.network);
+  const archived = !!gen && !!gone && Object.hasOwn(gone, gen.gen);
+  return toItem(row, { gen, showSetup: app.showSetup, explorer: net.explorer, archived, archive: archived ? net.chain_explorer || "" : "" });
 }
 
 // A row built from a live read, before the upsert lands. `base` is the stale mirrored row.
@@ -242,6 +250,8 @@ async function resolveMiss(app, ctx, kind, id) {
   if (key && (await knownMissing(app, key))) return NOT_FOUND;
   const r = await liveRead(app, gen, kind, id);
   if (r.ok) return { status: 200, row: rowFromDict(gen, kind, r.dict) };
+  // The generation left the chain: what is not in the mirror cannot be served by anyone.
+  if (r.gone) return NOT_FOUND;
   if (r.missing && above) {
     toCache(app, key, new Response("missing", { status: 200, headers: { "cache-control": "no-store" } }), Math.round(MISSING_MEMO_MS / 1000));
     return NOT_FOUND;
@@ -274,7 +284,7 @@ async function apiItem(app, kind, id) {
     if (miss.status !== 200) return unavailableJson();
     row = miss.row;
   }
-  const item = buildItem(app, row, ctx.gen);
+  const item = buildItem(app, row, ctx.gen, ctx.gone);
   const ttl = itemTtl(item);
   const res = json(item, 200, { "cache-control": `public, max-age=${ttl.browser}` });
   toCache(app, key, res, ttl.edge);
@@ -356,7 +366,7 @@ async function feed(app) {
     .prepare(`${SELECT_ROWS} WHERE i.kind = ? AND i.id < ? AND ${FEED_FILTER} AND ${NEWEST_OF_CHAIN} ORDER BY i.id DESC, i.gen DESC LIMIT ?`)
     .bind(kind, before || Number.MAX_SAFE_INTEGER, limit + 1)
     .all();
-  const items = results.slice(0, limit).map((r) => buildItem(app, r, ctx.gens.find((g) => g.gen === r.gen)));
+  const items = results.slice(0, limit).map((r) => buildItem(app, r, ctx.gens.find((g) => g.gen === r.gen), ctx.gone));
   const res = json({ items, next: results.length > limit ? items[items.length - 1].id : null }, 200, { "cache-control": "public, max-age=15" });
   toCache(app, key, res, 15);
   return res;
@@ -388,7 +398,7 @@ async function find(app) {
   } else {
     return fail(400, "bad_request", "Send post=<status id> or claim=<text>.");
   }
-  const item = row ? buildItem(app, row, ctx.gens.find((g) => g.gen === row.gen)) : null;
+  const item = row ? buildItem(app, row, ctx.gens.find((g) => g.gen === row.gen), ctx.gone) : null;
   return json({ item }, 200, { "cache-control": "public, max-age=10" });
 }
 
@@ -444,6 +454,14 @@ async function metricsRoute(app) {
 
 // For an uptime monitor: 200 while the cron runs and the contract's counts are fresh, else 503.
 // Nothing here is secret (the same facts are on /api/stats and the explorer).
+// reason says why it is not ok, most specific first:
+//   contract_missing  the chain answers "contract not found" for the current generation's
+//                     contract: the network's GenLayer deployment was replaced and the contracts
+//                     must be deployed again (docs/testnet.md). Not an outage that passes.
+//   no_contract       web/config.js names no contract
+//   cron_stale        the cron has not run for HEALTH_CRON_MS
+//   stats_stale       the contract's counts could not be read for HEALTH_STATS_MS (the network
+//                     does not answer, or answers with errors)
 export const HEALTH_CRON_MS = 10 * 60e3;
 export const HEALTH_STATS_MS = 15 * 60e3;
 async function healthRoute(app) {
@@ -460,10 +478,16 @@ async function healthRoute(app) {
   const missing = (kind) => (latest[kind] === null ? null : Math.max(0, latest[kind] - live.first_id + 1 - have(kind)));
   const cronAge = age(cronAt);
   const statsAge = age(live?.stats_at);
-  const ok = !!live && cronAge !== null && cronAge < HEALTH_CRON_MS && statsAge !== null && statsAge < HEALTH_STATS_MS;
+  const contractMissing = isGone(ctx, live);
+  const cronOk = cronAge !== null && cronAge < HEALTH_CRON_MS;
+  const ok = !!live && !contractMissing && cronOk && statsAge !== null && statsAge < HEALTH_STATS_MS;
+  const reason = ok ? "" : contractMissing ? "contract_missing" : !live ? "no_contract" : !cronOk ? "cron_stale" : "stats_stale";
   return json(
     {
       ok,
+      reason,
+      contract_missing: contractMissing,
+      contract_missing_since: contractMissing ? ctx.gone[live.gen] || null : null,
       gen: live?.gen ?? null,
       network: app.live.network,
       writes_paused: writesPaused(app.env, ctx.settings),
@@ -828,7 +852,7 @@ async function pageRoute(app, kind, id) {
     }
     row = miss.row;
   }
-  const item = buildItem(app, row, ctx.gen);
+  const item = buildItem(app, row, ctx.gen, ctx.gone);
   pageView(app, { gen: item.gen, kind, id });
   // Every item has a page for whoever holds its link, but search engines are only asked in when
   // the item is on the public lists (the same rule as the feed and the sitemap): never an item of
@@ -1036,7 +1060,7 @@ async function imageRoute(app, kind, id) {
     if (miss.status !== 200) return new Response("unavailable", { status: 503, headers: UNAVAILABLE_HEADERS });
     row = miss.row;
   }
-  const item = buildItem(app, row, ctx.gen);
+  const item = buildItem(app, row, ctx.gen, ctx.gone);
   const status = row.status;
   const want = app.url.searchParams.get("s");
   // The key holds everything the card shows that can change: the item's real status (never the

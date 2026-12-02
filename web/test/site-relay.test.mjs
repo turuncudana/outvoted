@@ -487,7 +487,7 @@ test("wait screen on a node network: the status comes from /api/tx, there is no 
   const errors = [];
   let done = null;
   watchTx(HASH, {
-    rpcUrl: "https://rpc-bradbury.genlayer.com", rpc: apiRpc(fetchTx), timers: c.timers,
+    rpcUrl: "https://rpc.bradbury.genlayer.com", rpc: apiRpc(fetchTx), timers: c.timers,
     onUpdate: (u) => updates.push(u.notFound ? "not found" : u.status),
     onError: (e) => errors.push(e.code),
     onDone: (d) => (done = d),
@@ -532,12 +532,12 @@ test("the Worker gets longer to name a new item on a node network; studionet kee
 });
 
 test("progress text is honest about the time: one to three minutes on a node network, under 2 minutes on studionet", () => {
-  const node = renderWait({ hash: HASH, fn: "check_post", explorer: "https://explorer-bradbury.genlayer.com", node: true }, { L });
+  const node = renderWait({ hash: HASH, fn: "check_post", explorer: "https://scan.bradbury.genlayer.com", node: true }, { L });
   // No number of validators: live panels vary in size.
   assert.ok(node.includes("Usually one to three minutes: a panel of validators on GenLayer&#39;s test network checks every request."), node);
   assert.ok(!/\b(?:five|5) validators\b/i.test(node), node);
   assert.ok(!node.includes("Usually under 2 minutes"));
-  assert.ok(node.includes(`https://explorer-bradbury.genlayer.com/tx/${HASH}`), "the explorer link stays");
+  assert.ok(node.includes(`https://scan.bradbury.genlayer.com/tx/${HASH}`), "the explorer link stays");
   const studio = renderWait({ hash: HASH, fn: "check_post", explorer: "https://explorer-studio.genlayer.com" }, { L });
   assert.ok(studio.includes("Usually under 2 minutes, longer if others are in line."));
   assert.ok(!studio.includes("one to three minutes"));

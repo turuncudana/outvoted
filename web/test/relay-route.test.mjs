@@ -45,7 +45,7 @@ test("check_claim and check_post go to the checks contract; the answer names the
   // The key went to openRelay and nowhere else.
   assert.equal(w.relay.opened[0].key, RELAY_KEY);
   assert.equal(w.relay.opened[0].network, "bradbury");
-  assert.equal(w.relay.opened[0].rpcUrl, "https://rpc-bradbury.genlayer.com");
+  assert.equal(w.relay.opened[0].rpcUrl, "https://rpc.bradbury.genlayer.com");
 });
 
 test("make_promise: the maker proof is checked and appended as the last contract argument", async () => {

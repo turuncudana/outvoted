@@ -15,11 +15,12 @@ PROMISE_KEYS = ["id", "maker", "handle", "handle_verified", "text", "proof_url",
 
 
 def test_bn08_header_lines():
-    # T-01: Bradbury and studio-dev (GenVM v0.3) refuse the v0.2.16 header and runner, so the source carries the
-    # v0.3 header and the runner hash that live Bradbury contracts use.
+    # T-01: Bradbury refuses the v0.2.16 header and runner. Since its Phase 3 redeploy (24 November 2026, GenVM
+    # v0.4) it also refuses the v0.3 runner (py-genlayer:babwp9t3...: "invalid_contract runner malformed"), so the
+    # source carries the v0.4 header and the runner hash that live Phase 3 contracts use (docs/testnet.md).
     lines = SOURCE.read_text(encoding="utf-8").split("\n")
-    assert lines[0] == "# v0.3.0"
-    assert lines[1] == '# { "Depends": "py-genlayer:babwp9t37jw9g4j2bccgn14g6x7x9s1f7dsmh7emvz735pz4zxa0" }'
+    assert lines[0] == "# v0.4.0"
+    assert lines[1] == '# { "Depends": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0" }'
     assert not lines[2].startswith("#")  # a comment right after the Depends line is rejected
     twin = CONTRACT.read_text(encoding="utf-8").split("\n")
     assert twin[0] == "# v0.2.16"

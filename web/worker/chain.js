@@ -247,6 +247,15 @@ export class ChainError extends Error {
   }
 }
 
+// True when the node says the contract itself is not there: -32001 "contract not found at address
+// 0x..." (also "contract code not found", "contract state not found"). Seen on Testnet Bradbury on
+// 2 December 2026 for every contract deployed before its consensus contracts were redeployed
+// ("Phase 3", docs/testnet.md): the chain, its id and block 0 stayed, the node follows only the
+// new deployment and no longer knows the old contracts. It is an answer, not an outage: asking
+// again will not help, so the mirror marks the generation as off chain (mirror.js markGone).
+export const isContractGone = (err) =>
+  err instanceof ChainError && err.kind === "not_found" && /contract (code |state )?not found/i.test(String(err.message || ""));
+
 // True when a contract read failed because the id does not exist (v1 "no such check",
 // v2 "no_such_check: ...").
 export const isMissing = (err) =>
@@ -395,6 +404,8 @@ export function readTx(tx) {
 
 // ------------------------------------------------------------------ node receipts (testnet)
 // A node RPC (Testnet Bradbury) has no eth_getTransactionByHash for a GenLayer transaction id.
+// (Checked again on Bradbury Phase 3, 2 December 2026: the receipt has the same keys, statuses and
+// vote bytes as the fixtures recorded on 20 November; previousStatus is now always null.)
 // gen_getTransactionReceipt [{txId}] answers {id, sender, recipient, status (number), statusName,
 // txCallData (hex RLP [calldata, leader_only]), txExecutionResultName, timestamps (seconds),
 // roundData, eqBlocksOutputs, fees, result}. It carries no leader receipt and no model names

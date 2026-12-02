@@ -37,14 +37,19 @@ still needs the owner and the limits accepted for launch are in `docs/launch-che
 |---|---|
 | Site | https://outvoted.xyz |
 | Network | GenLayer Testnet Bradbury |
-| Contracts | checks `0xbA911A9dd1A9da120Dcc3e2D4308DE636d08b8a0`, promises `0xCBdaB78044ecE7E86ae3C7929Ac29cd994b61508` (generation b4, first id 300001) |
-| Explorer | https://explorer-bradbury.genlayer.com/address/0xbA911A9dd1A9da120Dcc3e2D4308DE636d08b8a0 |
+| Contracts | checks `0xE7F523Bd69D8262CC701B85aF509D6Cc963B1d15`, promises `0xEDdDb0e8941262A9e49E682409b97fF184022122` (generation b5, first id 400001) |
+| Explorer | https://scan.testnet-chain.genlayer.com/address/0xE7F523Bd69D8262CC701B85aF509D6Cc963B1d15 |
 
 Nothing has been deployed to a GenLayer mainnet: the only live deployment is the one above, on a
 testnet whose storage can be reset.
 
-**Which source runs where.** `contracts/outvoted.py` is the source of truth, written for GenVM v0.3
-(Bradbury). Bradbury refuses a contract above 38,875 bytes, so `contracts/build_split.py` cuts it
+**2 December 2026.** GenLayer redeployed Bradbury's contracts on 24 November ("Phase 3") and the
+network no longer knows generations b1 to b4. Generation b5 was deployed on 2 December; older items
+stay readable from the site's mirror as an archive. The record is the first section of
+`docs/testnet.md`.
+
+**Which source runs where.** `contracts/outvoted.py` is the source of truth, written for GenVM v0.4
+(Bradbury Phase 3; the same API as v0.3, another header). Bradbury refuses a contract above 38,875 bytes, so `contracts/build_split.py` cuts it
 into the two contracts that are deployed, `contracts/build/checks.py` and
 `contracts/build/promises.py` (committed, never edited by hand). The installed test tool runs
 GenVM v0.2.16, so `tests/direct/twin.py` builds the v0.2.16 twin of the same source for the tests:
@@ -174,7 +179,7 @@ list; `npm run deploy:site` refuses to publish without it. Deploy only with that
 
 | Path | What |
 |---|---|
-| `contracts/outvoted.py` | The intelligent contract (v2, class `Outvoted`), GenVM v0.3 source |
+| `contracts/outvoted.py` | The intelligent contract (v2, class `Outvoted`), GenVM v0.4 source |
 | `contracts/build_split.py`, `contracts/build/` | Cuts the source into the two deployable contracts, `checks.py` and `promises.py` (generated, committed) |
 | `tests/direct/` | Contract tests with the web and the models mocked; `twin.py` builds the GenVM v0.2.16 twin they run |
 | `web/src/` | The website: router, API client, transaction wait, share, copy, views |
@@ -207,11 +212,14 @@ PYTHONUTF8=1 .venv/Scripts/genvm-lint lint contracts/outvoted.py
 PYTHONUTF8=1 .venv/Scripts/genvm-lint check twin/outvoted.py
 ```
 
-The tests build and run the GenVM v0.2.16 twin by themselves. `genvm-lint lint` checks the v0.3 source.
-`genvm-lint check` also loads the SDK, and the installed tool can only load the v0.2.16 one, so run it
-on the twin (the third line writes it; `twin/` is any folder you like, the default is the system temp
-folder). On `contracts/outvoted.py` itself `check` prints "Lint passed" and then "Validation failed:
-Failed to load SDK", which says nothing about the contract.
+The tests build and run the GenVM v0.2.16 twin by themselves. `genvm-lint lint` checks the v0.4 source.
+`genvm-lint check` also loads the SDK, and the installed tool (genvm-linter 0.11.0) can only load the
+v0.2.16 one, so run it on the twin (the third line writes it; `twin/` is any folder you like, the
+default is the system temp folder). On `contracts/outvoted.py` itself that tool's `check` prints
+"Lint passed" and then "Validation failed: Failed to load SDK", which says nothing about the
+contract. The pre-release genvm-linter 0.11.1rc2 can do it: it downloads the GenVM the header names
+(about 310 MB) and validates `contracts/outvoted.py` and both built files directly. Tried in a
+separate environment on 2 December 2026: all three passed.
 
 Website and Worker (from `web/`):
 
@@ -322,7 +330,8 @@ The contract rules are in `contracts/outvoted.py`.
   only after a click on "Show the post"). `/privacy` and `/terms` say what is stored and for how long.
   A promise is refused when the browser cannot keep its key.
 - **Deploy.** `deploy.mjs` checks the chain id, block 0 on Bradbury, the contract's GenVM line, the
-  SDK and the deployer's balance before sending anything, and refuses a reused generation name.
+  SDK (against the network's AddressManager) and the deployer's balance before sending anything,
+  simulates the deploy in the network's GenVM, and refuses a reused generation name.
 
 Known limits (the full list is in `docs/launch-checklist.md`): a visitor's signing key is a raw key
 in localStorage; validators check a leader's summary and reasoning for shape, links and the copy
@@ -339,11 +348,13 @@ addresses is left to each node's web module.
 
 ## Gotchas
 
-- **Contract header:** line 1 of `contracts/outvoted.py` is `# v0.3.0` (the twin's is `# v0.2.16`), then
+- **Contract header:** line 1 of `contracts/outvoted.py` is `# v0.4.0` (the twin's is `# v0.2.16`), then
   the `# { "Depends": ... }` line; the line after Depends must not be a comment, or studionet rejects
   the contract as `invalid_contract`. A network accepts only the GenVM line it runs: studionet v0.2,
-  Bradbury v0.3 (`deploy.mjs` checks this before sending anything).
-- **Test tool:** `genlayer-test` 0.29.2 can't download GenVM v0.3.x, so the tests pin v0.2.16 (above)
+  Bradbury v0.4 (`deploy.mjs` checks this before sending anything). The runner hash on line 2 must be
+  one the network has: Bradbury Phase 3 refuses the v0.3 hash with `invalid_contract runner malformed`
+  (`docs/testnet.md`).
+- **Test tool:** `genlayer-test` 0.29.2 can't download GenVM v0.3.x or v0.4.x, so the tests pin v0.2.16 (above)
   and run the twin; `tests/direct/test_storage.py` pins the four places where the twin differs. Its
   pytest plugin deletes `./artifacts/` at the project root on every run: keep nothing there.
 - **Linter:** run it with `PYTHONUTF8=1`, `check` on the twin and `lint` on the source (Commands). It only follows one level of calls from a leader or

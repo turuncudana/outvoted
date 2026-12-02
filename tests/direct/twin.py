@@ -1,7 +1,8 @@
 """The GenVM v0.2.16 twin of contracts/outvoted.py, for the direct tests and for studionet.
 
-contracts/outvoted.py is written for the GenVM v0.3 SDK (Bradbury and studio-dev run it; they refuse the
-v0.2.16 header). The installed test tool (genlayer-test 0.29.2) can only load the v0.2.16 SDK, and studionet
+contracts/outvoted.py is written for the GenVM v0.3/v0.4 SDK (one API for this contract). Testnet Bradbury
+runs GenVM v0.4 since its Phase 3 redeploy and accepts only the v0.4 runner the source's header names
+(docs/testnet.md); it refuses the v0.2.16 header. The installed test tool (genlayer-test 0.29.2) can only load the v0.2.16 SDK, and studionet
 still runs GenVM v0.2.16. The two SDKs differ for this contract in exactly four places, all of them outside
 its logic: the two header lines, the import lines, the contract base class and the name of the consensus
 call. twin_source() swaps those four and refuses to build when any of them is not found exactly as expected,
@@ -20,8 +21,8 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[2] / "contracts" / "outvoted.py"
 
-V3_HEADER = ('# v0.3.0\n'
-             '# { "Depends": "py-genlayer:babwp9t37jw9g4j2bccgn14g6x7x9s1f7dsmh7emvz735pz4zxa0" }\n')
+V3_HEADER = ('# v0.4.0\n'
+             '# { "Depends": "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0" }\n')
 V2_HEADER = ('# v0.2.16\n'
              '# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }\n')
 # (v0.3 text, v0.2.16 text, how many times the v0.3 text must appear in the source)
@@ -36,7 +37,7 @@ SWAPS = (
 
 def twin_source(source: str) -> str:
     if not source.startswith(V3_HEADER):
-        raise ValueError("contracts/outvoted.py must start with the GenVM v0.3 header lines")
+        raise ValueError("contracts/outvoted.py must start with the GenVM v0.4 header lines")
     for new, old, times in SWAPS:
         if source.count(new) != times:
             raise ValueError(f"expected {times} of {new!r} in contracts/outvoted.py, found {source.count(new)}")

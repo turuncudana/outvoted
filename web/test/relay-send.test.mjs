@@ -47,10 +47,24 @@ test("openRelay: the address comes from the key, the client is built for the net
   assert.equal(sdk.key, RELAY_KEY);
   assert.equal(sdk.made[0].chain, sdk.chains.testnetBradbury);
   assert.equal(sdk.made[0].endpoint, "https://rpc.test");
-  // Without rpcUrl: the network table's RPC.
+  // Without rpcUrl: the network table's send RPC. On Bradbury that is the chain RPC, not the
+  // GenLayer node the Worker reads from (the node refuses eth_sendRawTransaction).
   const plain = fakeSdk();
   await openRelay({ key: RELAY_KEY, network: "bradbury", sdk: plain });
-  assert.equal(plain.made[0].endpoint, "https://rpc-bradbury.genlayer.com");
+  assert.equal(plain.made[0].endpoint, "https://rpc.testnet-chain.genlayer.com");
+  // The Worker hands on the endpoint it reads from; when that is the table's own, sends still go
+  // to the send RPC. Only a real override (local testing) takes the sends too.
+  const read = fakeSdk();
+  await openRelay({ key: RELAY_KEY, network: "bradbury", rpcUrl: "https://rpc.bradbury.genlayer.com", sdk: read });
+  assert.equal(read.made[0].endpoint, "https://rpc.testnet-chain.genlayer.com");
+  const named = fakeSdk();
+  await openRelay({ key: RELAY_KEY, network: "bradbury", rpcUrl: "https://rpc.test", sendUrl: "https://send.test", sdk: named });
+  assert.equal(named.made[0].endpoint, "https://send.test");
+  // The balance is read where the transaction will be paid from.
+  const asked = [];
+  const paid = await openRelay({ key: RELAY_KEY, network: "bradbury", sdk: fakeSdk(), fetchFn: balanceFetch("0x10", asked) });
+  assert.equal(await paid.balance(), 16n);
+  assert.equal(asked[0][0], "https://rpc.testnet-chain.genlayer.com");
   // The key and the account cannot be reached from what is returned.
   const seen = `${inspect(relay, { depth: 5, showHidden: true })} ${JSON.stringify(relay)} ${relay.send} ${relay.balance}`;
   assert.ok(!seen.includes(RELAY_KEY.slice(2)));

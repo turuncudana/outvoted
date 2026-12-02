@@ -7,8 +7,8 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { resetState } from "../worker/api.js";
 import { lineOf } from "../worker/metrics.js";
-import { openRelay } from "../worker/relay-send.js";
-import { PROMISE_ARGS, RELAY_KEY, claimBody, hashOf, post, relayWorld, signProof } from "./fixtures/relay-helpers.mjs";
+import { RelaySendError, openRelay } from "../worker/relay-send.js";
+import { CHECKS, CLAIM_ARGS, PROMISE_ARGS, RELAY_ADDRESS, RELAY_KEY, claimBody, hashOf, post, relayWorld, signProof } from "./fixtures/relay-helpers.mjs";
 
 beforeEach(() => resetState());
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -102,6 +102,39 @@ test("relay-send.js: an error of the fee estimate is marked `before`, an error o
   assert.deepEqual([late.kind, late.before], ["network", false]);
   const refused = await (await open({ writeContract: async () => { throw new Error("insufficient funds for transfer"); } })).send(call).catch((e) => e);
   assert.deepEqual([refused.kind, refused.before], ["funds", false]);
+});
+
+// genlayer-js 2.1 and later estimate the gas before they sign and refuse to broadcast a
+// transaction the consensus contract would revert. Nothing went out, so the relay's row is a
+// failure that gives its slot back, never "unknown".
+test("relay-send.js: the SDK's own refusal before signing ('would revert', 'fees are required') is marked `before`", async () => {
+  for (const [message, kind] of [
+    ["Transaction would revert: FeeValueMustBeNonZero (execution reverted)", "rejected"],
+    ["Transaction would revert: TooFewValidatorsForAdmission (0x024e1a36)", "rejected"],
+    ["fees are required on this chain: build them with estimateTransactionFees()", "rejected"],
+  ]) {
+    const sdk = {
+      chains: { testnetBradbury: { id: 4221 } },
+      createAccount: () => ({ address: RELAY_ADDRESS }),
+      createClient: () => ({
+        estimateTransactionFees: async () => ({ distribution: {}, feeValue: 1n }),
+        writeContract: async () => { throw new Error(message); },
+      }),
+    };
+    const relay = await openRelay({ key: RELAY_KEY, network: "bradbury", sdk });
+    const e = await relay.send({ contract: CHECKS, method: "check_claim", args: CLAIM_ARGS }).catch((x) => x);
+    assert.ok(e instanceof RelaySendError, message);
+    assert.deepEqual([e.kind, e.before], [kind, true], message);
+  }
+  // Any other error of the sending call stays open: the transaction may be out.
+  const sdk = {
+    chains: { testnetBradbury: { id: 4221 } },
+    createAccount: () => ({ address: RELAY_ADDRESS }),
+    createClient: () => ({ estimateTransactionFees: async () => ({ distribution: {}, feeValue: 1n }), writeContract: async () => { throw new Error("fetch failed"); } }),
+  };
+  const relay = await openRelay({ key: RELAY_KEY, network: "bradbury", sdk });
+  const e = await relay.send({ contract: CHECKS, method: "check_claim", args: CLAIM_ARGS }).catch((x) => x);
+  assert.deepEqual([e.kind, e.before], ["network", false]);
 });
 
 test("lineOf: IPv6 counts by its /64, IPv4 by the whole address", () => {
