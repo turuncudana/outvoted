@@ -655,13 +655,19 @@ export async function relayRequest(app, body) {
         headers: { "retry-after": "30" },
       });
     }
-    const code = kind2 === "funds" ? "relay_low_balance" : kind2 === "network" ? "unavailable" : "send_failed";
+    // The balance passed step 11 (it holds the minimum, hundreds of fee deposits), so a "funds"
+    // refusal here means the network quoted a fee far above normal (seen on Bradbury on 7 Dec 2026
+    // while its node answered "failed to get fee inputs"): the network's trouble, not an empty relay.
+    const code = kind2 === "funds" || kind2 === "network" ? "unavailable" : "send_failed";
     await fail(`${kind2}: ${scrub(failure)}`);
     app.log(JSON.stringify({ ...line, ms: Date.now() - t0, state: "failed", kind: kind2, code, error: scrub(failure) }));
     if (kind2 === "funds") {
       balanceMemo = { address: "", wei: null, at: 0 };
       app.waitUntil(refreshRelayState(app, relay));
-      return refuse(503, "relay_low_balance");
+      return refuse(503, "unavailable", {
+        message: "GenLayer's test network is quoting a fee far above normal right now, so nothing was sent. Try again later.",
+        headers: { "retry-after": "300" },
+      });
     }
     if (kind2 === "network") return refuse(503, "unavailable", { headers: { "retry-after": "30" } });
     return refuse(502, "send_failed");

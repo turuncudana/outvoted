@@ -533,14 +533,14 @@ test("relay_low_balance: below the floor nothing is sent; the balance is read at
 
 // ------------------------------------------------------------------ step 15: the send
 
-test("send errors: rejected and a repeated nonce error are 502 send_failed, funds 503 relay_low_balance, network 503 unavailable", async () => {
+test("send errors: rejected and a repeated nonce error are 502 send_failed, funds and network 503 unavailable", async () => {
   const err = (kind, message = kind, before = false) => Object.assign(new Error(message), { name: "RelaySendError", kind, before });
   // A network error before anything was broadcast frees the slot (failed). A network error from
   // the sending call itself leaves the outcome open: the row stays counted (unknown).
   const cases = [
     ["rejected", 502, "send_failed", 1, "failed"],
     ["nonce", 502, "send_failed", 2, "failed"],
-    ["funds", 503, "relay_low_balance", 1, "failed"],
+    ["funds", 503, "unavailable", 1, "failed"],
     ["network", 503, "unavailable", 1, "unknown"],
     ["network", 503, "unavailable", 1, "failed", true],
     ["something else", 502, "send_failed", 1, "failed"],
